@@ -141,6 +141,25 @@ export class KidRegistrationFormComponent implements OnInit {
     });
   }
 
+  // Used after a 409 (consent version changed) to bring in the fresh
+  // consentVersion/consentText WITHOUT clearing `club` first. loadClub()'s
+  // `club.set(undefined)` flips the template over to the "Loading…" card,
+  // which would disappear the parent's already-filled-in form (states.md:
+  // no data loss / no stranded states). The stale club — and the form —
+  // stay rendered until the new value arrives; if the refresh itself fails,
+  // the error is appended to submitErrors so it surfaces inline next to the
+  // 409 message instead of replacing the form with an error card.
+  private refreshClubInPlace(): void {
+    this.kidsclubService.getClubPublic(this.clubID()).subscribe({
+      next: (club) => this.club.set(club),
+      error: (err: unknown) =>
+        this.submitErrors.set([
+          ...this.submitErrors(),
+          extractErrorMessage(err, 'Failed to refresh the club details. Please try again.'),
+        ]),
+    });
+  }
+
   protected addChild(): void {
     if (!this.canAddChild()) {
       return;
@@ -228,15 +247,17 @@ export class KidRegistrationFormComponent implements OnInit {
         this.submitting.set(false);
         if (httpStatus(err) === 409) {
           // The club's consentVersion changed since this page loaded (or
-          // since the visitor last viewed the waiver). Reload the club so
-          // the current consentVersion/consentText is shown, and require
-          // the checkbox to be re-accepted against it — mirrors the
-          // server's 409 semantics (acceptedConsentVersion mismatch).
+          // since the visitor last viewed the waiver). Refresh the club IN
+          // PLACE so the current consentVersion/consentText is shown, and
+          // require the checkbox to be re-accepted against it — mirrors the
+          // server's 409 semantics (acceptedConsentVersion mismatch). Uses
+          // refreshClubInPlace() (not loadClub()) so the form and its
+          // typed-in data stay visible while the refresh is in flight.
           this.submitErrors.set([
             'The consent terms were updated since you opened this form. Please review and accept the current version below.',
           ]);
           this.form.set({ ...this.form(), consentAccepted: false });
-          this.loadClub();
+          this.refreshClubInPlace();
           return;
         }
         this.submitErrors.set([

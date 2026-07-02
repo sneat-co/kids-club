@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { KIDSCLUB_SERVICE, IClubPublic } from '@sneat/extension-kidsclub-contract';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ClubPublicPageComponent } from './club-public-page.component';
 
@@ -34,11 +34,15 @@ describe('ClubPublicPageComponent', () => {
   };
 
   it('shows a loading state before the club arrives', () => {
-    const fixture = createFixture({ getClubPublic: () => of(club) });
-    // Before detectChanges/ngOnInit runs synchronously, the loading signal
-    // (club === undefined) is asserted directly to avoid a race with of()'s
-    // synchronous emission.
+    // A Subject that hasn't emitted yet keeps getClubPublic() pending across
+    // detectChanges, so the loading card is actually rendered (not just
+    // inferred from the signal before ngOnInit runs).
+    const club$ = new Subject<IClubPublic>();
+    const fixture = createFixture({ getClubPublic: () => club$.asObservable() });
+    fixture.detectChanges();
     expect(fixture.componentInstance['club']()).toBeUndefined();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Loading…');
   });
 
   it('calls getClubPublic with the clubID route param', () => {

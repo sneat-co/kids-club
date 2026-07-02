@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { KIDSCLUB_SERVICE, IClubPublic } from '@sneat/extension-kidsclub-contract';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { KidRegistrationFormComponent } from './kid-registration-form.component';
 
@@ -127,5 +127,79 @@ describe('KidRegistrationFormComponent', () => {
     expect(component['club']()).toEqual(updatedClub);
     expect(component['form']().consentAccepted).toBe(false);
     expect(component['submitErrors']().length).toBeGreaterThan(0);
+  });
+
+  it('on a 409, keeps the filled-in form rendered while the club refreshes in place, then lets retry use the new consentVersion', async () => {
+    const updatedClub: IClubPublic = {
+      ...club,
+      consentVersion: 'v2',
+      consentText: 'Updated waiver text.',
+    };
+    const refresh$ = new Subject<IClubPublic>();
+    const getClubPublic = vi
+      .fn()
+      .mockReturnValueOnce(of(club))
+      .mockReturnValueOnce(refresh$.asObservable());
+    const register = vi
+      .fn()
+      .mockReturnValueOnce(
+        throwError(() => ({ status: 409, error: { message: 'conflict' } })),
+      )
+      .mockReturnValueOnce(of({ id: 'reg1' }));
+    const { fixture, navigate } = setup(getClubPublic, register);
+    const component = fixture.componentInstance;
+    fillValidForm(component);
+
+    await component['submit']();
+    fixture.detectChanges();
+
+    // The refresh is still in flight (refresh$ hasn't emitted) — the form
+    // and its typed-in data must still be on screen, not swapped for a
+    // "Loading…" card, and the submit error must remain visible.
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).not.toContain('Loading…');
+    expect(host.querySelectorAll('ion-item-divider').length).toBeGreaterThan(0);
+    expect(component['form']().children[0].name).toBe('Alex');
+    expect(component['form']().consentAccepted).toBe(false);
+    expect(component['submitErrors']().length).toBeGreaterThan(0);
+    expect(component['club']()).toEqual(club); // stale club, not undefined
+
+    refresh$.next(updatedClub);
+    refresh$.complete();
+    fixture.detectChanges();
+
+    expect(component['club']()).toEqual(updatedClub);
+
+    // Retry: re-accept consent and resubmit — must stamp the NEW consentVersion.
+    component['setConsentAccepted'](true);
+    await component['submit']();
+    expect(register).toHaveBeenLastCalledWith(
+      'c1',
+      expect.objectContaining({ acceptedConsentVersion: 'v2' }),
+    );
+    expect(navigate).toHaveBeenCalled();
+  });
+
+  it('on a 409 followed by a refresh failure, keeps the form rendered and shows the refresh error inline', async () => {
+    const getClubPublic = vi
+      .fn()
+      .mockReturnValueOnce(of(club))
+      .mockReturnValueOnce(throwError(() => ({ error: { message: 'network hiccup' } })));
+    const register = vi
+      .fn()
+      .mockReturnValue(throwError(() => ({ status: 409, error: { message: 'conflict' } })));
+    const { fixture, navigate } = setup(getClubPublic, register);
+    const component = fixture.componentInstance;
+    fillValidForm(component);
+
+    await component['submit']();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).not.toContain('Loading…');
+    expect(host.querySelectorAll('ion-item-divider').length).toBeGreaterThan(0);
+    expect(component['club']()).toEqual(club); // stale club retained, not lost
+    expect(component['submitErrors']()).toContain('network hiccup');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
