@@ -1,0 +1,183 @@
+<ion-header>
+  <ion-toolbar color="light" class="with-back-button">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/club/' + clubID()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Register your child</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="cardy ion-padding">
+  @if (loadError() && club() === undefined) {
+    <ion-card color="danger">
+      <ion-card-content>
+        <ion-text>{{ loadError() }}</ion-text>
+      </ion-card-content>
+    </ion-card>
+  } @else if (club() === undefined) {
+    <ion-card>
+      <ion-card-content>
+        <ion-spinner name="lines" class="ion-margin-end"></ion-spinner>
+        <ion-note color="medium">Loading…</ion-note>
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <ion-card>
+      <ion-card-content>
+        <ion-list>
+          @for (child of form().children; track $index) {
+            <ion-item-divider>
+              <ion-note>Child {{ $index + 1 }}</ion-note>
+              @if (canRemoveChild()) {
+                <ion-buttons slot="end">
+                  <ion-button
+                    fill="clear"
+                    color="danger"
+                    size="small"
+                    (click)="removeChild($index)"
+                  >
+                    Remove
+                  </ion-button>
+                </ion-buttons>
+              }
+            </ion-item-divider>
+
+            <ion-item>
+              <ion-input
+                label="Name"
+                labelPlacement="stacked"
+                [ngModel]="child.name"
+                (ngModelChange)="updateChild($index, { name: $event })"
+                required
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-select
+                label="Birth year"
+                labelPlacement="stacked"
+                interface="popover"
+                placeholder="Select a year"
+                [ngModel]="child.birthYear"
+                (ngModelChange)="updateChild($index, { birthYear: $event })"
+              >
+                @for (year of birthYears; track year) {
+                  <ion-select-option [value]="year">{{ year }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-note slot="start">Gender (optional)</ion-note>
+              <ion-segment
+                [value]="child.gender"
+                (ionChange)="updateChild($index, { gender: $event.detail.value })"
+              >
+                <ion-segment-button value="f">Girl</ion-segment-button>
+                <ion-segment-button value="m">Boy</ion-segment-button>
+              </ion-segment>
+            </ion-item>
+
+            <ion-item>
+              <ion-input
+                label="Allergies (optional)"
+                labelPlacement="stacked"
+                [ngModel]="child.allergies"
+                (ngModelChange)="updateChild($index, { allergies: $event })"
+              ></ion-input>
+            </ion-item>
+          }
+        </ion-list>
+
+        @if (canAddChild()) {
+          <ion-button fill="outline" size="small" (click)="addChild()">
+            <ion-icon name="add-outline" slot="start"></ion-icon>
+            Add another child
+          </ion-button>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <ion-list>
+          <ion-item>
+            <ion-input
+              label="Emergency contact name"
+              labelPlacement="stacked"
+              [ngModel]="form().emergencyContactName"
+              (ngModelChange)="setEmergencyContactName($event)"
+              required
+            ></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Emergency contact phone"
+              labelPlacement="stacked"
+              type="tel"
+              [ngModel]="form().emergencyContactPhone"
+              (ngModelChange)="setEmergencyContactPhone($event)"
+              required
+            ></ion-input>
+          </ion-item>
+
+          @for (pickup of form().pickups; track $index) {
+            <ion-item>
+              <ion-input
+                label="Authorized pickup {{ $index + 1 }}"
+                labelPlacement="stacked"
+                [ngModel]="pickup"
+                (ngModelChange)="updatePickup($index, $event)"
+              ></ion-input>
+              <ion-buttons slot="end">
+                <ion-button fill="clear" color="danger" size="small" (click)="removePickup($index)">
+                  Remove
+                </ion-button>
+              </ion-buttons>
+            </ion-item>
+          }
+        </ion-list>
+
+        <ion-button fill="outline" size="small" (click)="addPickup()">
+          <ion-icon name="add-outline" slot="start"></ion-icon>
+          Add an authorized pickup
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <ion-note color="medium">Consent &amp; waiver ({{ club()!.consentVersion }})</ion-note>
+        <p class="waiver-text">{{ club()!.consentText }}</p>
+        <ion-item lines="none">
+          <ion-checkbox
+            slot="start"
+            [ngModel]="form().consentAccepted"
+            (ngModelChange)="setConsentAccepted($event)"
+          ></ion-checkbox>
+          <ion-label class="ion-text-wrap">
+            I accept ({{ club()!.consentVersion }}) — I have read the consent and waiver above
+            and agree to it on behalf of the child(ren) listed.
+          </ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    @if (submitErrors().length > 0) {
+      <ion-card color="danger">
+        <ion-card-content>
+          @for (message of submitErrors(); track message) {
+            <p>{{ message }}</p>
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <ion-button expand="block" [disabled]="!canSubmit()" (click)="submit()">
+      @if (submitting()) {
+        <ion-spinner name="lines-small" slot="start"></ion-spinner>
+      }
+      Submit registration
+    </ion-button>
+  }
+</ion-content>

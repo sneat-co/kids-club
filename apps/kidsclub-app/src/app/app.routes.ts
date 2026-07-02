@@ -4,6 +4,34 @@ import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
 
 export const appRoutes: Route[] = [
   {
+    // Public parent entry point (Task 10): reached via the QR code / link
+    // shown on the operator's club-details page. PUBLIC — no guard, no auth
+    // — getClubPublic() works unauthenticated. Shows the waiver and hands
+    // off to /club/:clubID/register on "Register your child".
+    path: 'club/:clubID',
+    loadComponent: () =>
+      import('@sneat/extension-kidsclub-shared').then(
+        (m) => m.ClubPublicPageComponent,
+      ),
+  },
+  {
+    // Parent registration form (Task 10). Guarded like the rest of the app's
+    // authenticated routes: redirectToLoginIfNotSignedIn appends
+    // '#'+location.pathname to '/login', and LoginPageComponent reads that
+    // hash back out after sign-in (@sneat/auth-ui login-page.component.ts) —
+    // the round-trip preserves this route's full path (clubID included), so
+    // no rsvp-express-style on-ramp fallback is needed here. Entered only
+    // from the club-public page's Register button; on success it navigates
+    // back to /club/:clubID with ?registered=1 (replaceUrl).
+    path: 'club/:clubID/register',
+    loadComponent: () =>
+      import('@sneat/extension-kidsclub-shared').then(
+        (m) => m.KidRegistrationFormComponent,
+      ),
+    canActivate: [AuthGuard],
+    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+  },
+  {
     // Authenticated landing: lists the user's spaces. Unauthenticated visitors
     // are redirected to /login by the auth guard. Replaces the previous
     // redirectTo:'login', which bounced signed-in users back to the login page.

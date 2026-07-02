@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar color="light">
+    <ion-title>{{ club()?.title || 'Kids Club' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="cardy ion-padding">
+  @if (error()) {
+    <ion-card color="danger">
+      <ion-card-content>
+        <ion-text>{{ error() }}</ion-text>
+      </ion-card-content>
+    </ion-card>
+  } @else if (club() === undefined) {
+    <ion-card>
+      <ion-card-content>
+        <ion-spinner name="lines" class="ion-margin-end"></ion-spinner>
+        <ion-note color="medium">Loading…</ion-note>
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <ion-card>
+      <ion-card-content>
+        <h1>{{ club()!.title }}</h1>
+        @if (club()!.venue) {
+          <p class="venue">
+            <ion-icon name="location-outline"></ion-icon>
+            {{ club()!.venue }}
+          </p>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <ion-note color="medium">Consent &amp; waiver ({{ club()!.consentVersion }})</ion-note>
+        <p class="waiver-text" [class.collapsed]="!waiverExpanded()">
+          {{ club()!.consentText }}
+        </p>
+        <ion-button fill="clear" size="small" (click)="toggleWaiver()">
+          {{ waiverExpanded() ? 'Show less' : 'Read more' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    @if (justRegistered()) {
+      <ion-card color="success">
+        <ion-card-content>
+          <ion-text>You're registered — see you at the club!</ion-text>
+        </ion-card-content>
+      </ion-card>
+    } @else {
+      <ion-button expand="block" (click)="goToRegister()">Register your child</ion-button>
+    }
+  }
+</ion-content>
