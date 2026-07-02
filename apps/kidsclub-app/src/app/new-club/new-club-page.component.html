@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar color="light" class="with-back-button">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Open a club</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="cardy ion-padding">
+  <ion-list>
+    <ion-item>
+      <ion-input
+        label="Club title"
+        labelPlacement="stacked"
+        placeholder="Sunny Days Kids Club"
+        [(ngModel)]="title"
+        required
+      ></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-select
+        label="Venue"
+        labelPlacement="stacked"
+        interface="popover"
+        placeholder="Select a venue"
+        [(ngModel)]="venuePreset"
+      >
+        @for (preset of venuePresets; track preset) {
+          <ion-select-option [value]="preset">{{ preset }}</ion-select-option>
+        }
+        <ion-select-option [value]="otherVenue">{{ otherVenue }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    @if (venuePreset === otherVenue) {
+      <ion-item>
+        <ion-input
+          label="Venue name"
+          labelPlacement="stacked"
+          placeholder="e.g. Riverside Hall"
+          [(ngModel)]="customVenue"
+          required
+        ></ion-input>
+      </ion-item>
+    }
+
+    <ion-item>
+      <ion-textarea
+        label="Consent & waiver text"
+        labelPlacement="stacked"
+        [(ngModel)]="consentText"
+        [autoGrow]="true"
+        rows="6"
+        required
+      ></ion-textarea>
+    </ion-item>
+  </ion-list>
+
+  @if (error()) {
+    <ion-note color="danger" class="ion-padding-start">{{ error() }}</ion-note>
+  }
+
+  <ion-button expand="block" class="ion-margin-top" [disabled]="!canSubmit" (click)="submit()">
+    @if (submitting()) {
+      <ion-spinner name="lines-small" slot="start"></ion-spinner>
+    }
+    Create club
+  </ion-button>
+</ion-content>

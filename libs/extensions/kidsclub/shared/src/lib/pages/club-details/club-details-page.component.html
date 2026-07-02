@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar color="light" class="with-back-button">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Club details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="cardy">
+  <ion-card>
+    <ion-card-content>
+      <p>Share this link or post the QR at your front desk:</p>
+      <p class="public-url">{{ publicUrl() }}</p>
+      <ion-button fill="outline" (click)="copyLink()">
+        <ion-icon name="copy-outline" slot="start"></ion-icon>
+        {{ copied() ? 'Copied!' : 'Copy link' }}
+      </ion-button>
+
+      <div class="qr-wrap">
+        <qrcode [qrdata]="publicUrl()" [width]="220" elementType="svg"></qrcode>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      @if (rosterError()) {
+        <ion-text color="danger">{{ rosterError() }}</ion-text>
+      } @else if (roster() === undefined) {
+        <ion-spinner name="lines" class="ion-margin-end"></ion-spinner>
+        <ion-note color="medium">Loading…</ion-note>
+      } @else {
+        <kidsclub-roster-list [entries]="roster() ?? []" />
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>

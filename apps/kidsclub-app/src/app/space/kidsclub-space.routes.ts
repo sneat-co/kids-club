@@ -1,5 +1,8 @@
 import { Route } from '@angular/router';
-import { KidsclubSpaceMenuComponent } from '@sneat/extension-kidsclub-shared';
+import {
+  ClubDetailsPageComponent,
+  KidsclubSpaceMenuComponent,
+} from '@sneat/extension-kidsclub-shared';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, kidsclub-only space shell. It provides SpaceComponentBaseParams (which
@@ -8,9 +11,12 @@ import { SpaceComponentBaseParams } from '@sneat/space-components';
 // extension. This keeps kidsclub-app decoupled while reusing the published
 // @sneat/space-components context wiring.
 //
-// TEMPORARY (Task 7): the template's list demo pages (mounted here via
-// templateRoutes) were deleted along with the rest of the list demo. This
-// mounts no pages yet — Tasks 9/10 add the real operator/parent routes.
+// Task 9: mounts the operator's club-details page (clubs/:clubID). It is
+// entered from the new-club create redirect (replaceUrl) and, later, from a
+// space-level club list. :spaceType/:spaceID inherit from this shell's route
+// via the app's paramsInheritanceStrategy:'always' (main.ts), and bind to
+// ClubDetailsPageComponent's input.required() via withComponentInputBinding().
+// Task 10 adds the parent-facing routes.
 export const templateSpaceRoutes: Route[] = [
   {
     path: '',
@@ -23,6 +29,10 @@ export const templateSpaceRoutes: Route[] = [
         path: '',
         component: KidsclubSpaceMenuComponent,
         outlet: 'menu',
+      },
+      {
+        path: 'clubs/:clubID',
+        component: ClubDetailsPageComponent,
       },
     ],
   },

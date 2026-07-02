@@ -24,6 +24,18 @@ export const appRoutes: Route[] = [
       import('./space/kidsclub-space.routes').then((m) => m.templateSpaceRoutes),
   },
   {
+    // Operator on-ramp: create a kids club. Entered from the home page's
+    // "Open a club" button (and later the landing CTA, Task 11). Guarded like
+    // /my; exits by redirecting to the created club's details page.
+    path: 'new-club',
+    loadComponent: () =>
+      import('./new-club/new-club-page.component').then(
+        (m) => m.NewClubPageComponent,
+      ),
+    canActivate: [AuthGuard],
+    data: { title: 'Open a club', authGuardPipe: () => redirectToLoginIfNotSignedIn },
+  },
+  {
     // sneat-auth-menu-item navigates here on sign-out; mirror sneat-app and
     // redirect to the login page (where the sign-in form is shown).
     path: 'signed-out',

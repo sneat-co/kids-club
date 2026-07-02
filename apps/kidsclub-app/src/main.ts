@@ -1,6 +1,10 @@
 // Main entry point for template.app
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withRouterConfig,
+} from '@angular/router';
 import {
   getStandardSneatProviders,
   provideAppInfo,
@@ -24,7 +28,15 @@ bootstrapApplication(App, {
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).
     provideAppInfo({ appId: 'kidsclub' as SneatApp, appTitle: 'Kids Club' }),
-    provideRouter([...appRoutes, ...authRoutes]),
+    // withComponentInputBinding(): new-club and club-details read spaceType/
+    // spaceID/clubID via input.required(), bound from the route params.
+    // paramsInheritanceStrategy 'always': clubs/:clubID inherits the parent
+    // space route's :spaceType/:spaceID params. Mirrors rsvp-express-app.
+    provideRouter(
+      [...appRoutes, ...authRoutes],
+      withComponentInputBinding(),
+      withRouterConfig({ paramsInheritanceStrategy: 'always' }),
+    ),
     provideRolesByType(undefined),
   ],
 }).catch((err) => console.error(err));

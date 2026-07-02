@@ -46,4 +46,12 @@ describe('KidsclubHomePageComponent', () => {
     expect(host.querySelector('sneat-spaces-card')).toBeTruthy();
     expect(host.querySelector('sneat-spaces-list')).toBeTruthy();
   });
+
+  it('links "Open a club" to the /new-club on-ramp (Task 9 entry point)', () => {
+    const fixture = TestBed.createComponent(KidsclubHomePageComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector('ion-button[routerLink="/new-club"]');
+    expect(button).toBeTruthy();
+  });
 });

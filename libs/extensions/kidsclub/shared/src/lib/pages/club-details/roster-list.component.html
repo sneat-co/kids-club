@@ -1,0 +1,29 @@
+<ion-list>
+  @for (entry of entries(); track entry.id) {
+    <ion-item lines="full">
+      <ion-label class="ion-text-wrap">
+        <h3>
+          @for (child of entry.children; track child.name) {
+            <span>{{ child.name }} ({{ child.birthYear }})</span>
+            @if (child.allergies) {
+              <ion-badge color="danger">Allergy: {{ child.allergies }}</ion-badge>
+            }
+          }
+        </h3>
+        <p>
+          Emergency contact: {{ entry.emergencyContactName }} ·
+          {{ entry.emergencyContactPhone }}
+        </p>
+        <p>Consent accepted {{ entry.consent.acceptedAt | date: 'medium' }}</p>
+      </ion-label>
+    </ion-item>
+  } @empty {
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap">
+        <ion-note color="medium">
+          No registrations yet — post the QR at your front desk
+        </ion-note>
+      </ion-label>
+    </ion-item>
+  }
+</ion-list>

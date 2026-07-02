@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
+  IonButton,
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonMenuButton,
   IonTitle,
   IonToolbar,
@@ -17,12 +20,15 @@ import { SpaceService } from '@sneat/space-services';
 @Component({
   selector: 'kidsclub-home-page',
   imports: [
+    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonContent,
     IonButtons,
     IonMenuButton,
+    IonButton,
+    IonIcon,
     SpacesCardComponent,
   ],
   // SpaceService and UserRequiredFieldsService are @Injectable() (not
@@ -39,6 +45,10 @@ import { SpaceService } from '@sneat/space-services';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
+      <ion-button expand="block" color="primary" routerLink="/new-club">
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        Open a club
+      </ion-button>
       <sneat-spaces-card />
     </ion-content>
   `,
