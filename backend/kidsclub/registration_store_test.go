@@ -1,0 +1,68 @@
+package kidsclub
+
+import (
+	"context"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	dto4kidsclub "github.com/sneat-co/kids-club-contract/backend/dto4kidsclub"
+)
+
+func newTestRegistration(id, clubID string, createdAt time.Time) Registration {
+	return Registration{
+		ID:        id,
+		ClubID:    clubID,
+		SpaceID:   "s1",
+		ParentUID: "parent1",
+		Children: []dto4kidsclub.Child{
+			{Name: "Alice", BirthYear: 2019, Gender: "f"},
+		},
+		EmergencyContactName:  "Bob Parent",
+		EmergencyContactPhone: "+1-555-0100",
+		Pickups:               []string{"Bob Parent", "Aunt Sue"},
+		Consent: dto4kidsclub.ConsentAcceptance{
+			Version:    "v1",
+			AcceptedAt: createdAt,
+			ByUID:      "parent1",
+		},
+		CreatedAt: createdAt,
+	}
+}
+
+// TestRegistrationStore_ListByClub_FiltersAndOrdersNewestFirst proves
+// ListByClub returns only the registrations of the requested club, in the
+// same space, ordered newest-first by CreatedAt, with children/consent
+// fields intact.
+func TestRegistrationStore_ListByClub_FiltersAndOrdersNewestFirst(t *testing.T) {
+	s := NewDalgoRegistrationStore(dalgo2memory.NewDB())
+	ctx := context.Background()
+
+	older := newTestRegistration("r1", "c1", time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
+	newer := newTestRegistration("r2", "c1", time.Date(2026, 7, 2, 9, 0, 0, 0, time.UTC))
+	other := newTestRegistration("r3", "c2", time.Date(2026, 7, 2, 10, 0, 0, 0, time.UTC))
+
+	for _, r := range []Registration{older, newer, other} {
+		if err := s.Create(ctx, r); err != nil {
+			t.Fatalf("create %s: %v", r.ID, err)
+		}
+	}
+
+	got, err := s.ListByClub(ctx, "s1", "c1")
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("expected 2 registrations for c1, got %d: %+v", len(got), got)
+	}
+	if got[0].ID != "r2" || got[1].ID != "r1" {
+		t.Fatalf("expected newest-first order [r2, r1], got [%s, %s]", got[0].ID, got[1].ID)
+	}
+	if !reflect.DeepEqual(got[0], newer) {
+		t.Fatalf("round-trip mismatch for newest registration: %+v", got[0])
+	}
+	if !reflect.DeepEqual(got[1], older) {
+		t.Fatalf("round-trip mismatch for older registration: %+v", got[1])
+	}
+}
