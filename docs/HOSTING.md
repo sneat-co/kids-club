@@ -81,15 +81,15 @@ pnpm build
 npx wrangler deploy --config wrangler.jsonc
 ```
 
-Or via CI: the **Deploy landings (Cloudflare)** GitHub Action
-(`.github/workflows/deploy-landings.yml`, `workflow_dispatch`). It needs two
-repository secrets:
+Or via CI: the **Deploy kids-club.app (Cloudflare)** GitHub Action
+(`.github/workflows/deploy.yml`). It auto-deploys on every push to `main`
+that touches `landings/**`, `apps/kidsclub-app/**`, `libs/**`, or the
+workflow file itself; `workflow_dispatch` is also available for a manual
+run. It needs two repository secrets to exist first:
 
 - `CLOUDFLARE_API_TOKEN` — Workers Scripts:Edit (+ Zone:DNS:Edit if you want CI
   to (re)attach custom domains)
 - `CLOUDFLARE_ACCOUNT_ID`
-
-Once the secrets exist you can switch the trigger to `push` on `landings/**`.
 
 ---
 
