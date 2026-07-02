@@ -11,8 +11,9 @@ import (
 	dto4kidsclub "github.com/sneat-co/kids-club-contract/backend/dto4kidsclub"
 )
 
-// registrationsCollection is the child collection of a club holding its
-// registrations: /spaces/{spaceID}/ext/kidsclub/clubs/{clubID}/registrations.
+// registrationsCollection is the module-level collection holding all of a
+// space's registrations, a sibling of clubsCollection:
+// /spaces/{spaceID}/ext/kidsclub/registrations.
 const registrationsCollection = "registrations"
 
 // registrationDBO is the persisted representation of a Registration. clubID
@@ -28,7 +29,7 @@ type registrationDBO struct {
 	Children              []dto4kidsclub.Child           `json:"children"`
 	EmergencyContactName  string                         `json:"emergencyContactName"`
 	EmergencyContactPhone string                         `json:"emergencyContactPhone"`
-	Pickups               []string                       `json:"pickups,omitempty"`
+	Pickups               []string                       `json:"pickups"`
 	Consent               dto4kidsclub.ConsentAcceptance `json:"consent"`
 	CreatedAt             time.Time                      `json:"createdAt"`
 }
@@ -62,16 +63,22 @@ func (d registrationDBO) toRegistration(id string) Registration {
 	}
 }
 
-// registrationsCollectionRef is the dalgo collection ref for a club's
-// registrations, parented at /spaces/{spaceID}/ext/kidsclub/clubs/{clubID}.
-func registrationsCollectionRef(spaceID, clubID string) dal.CollectionRef {
-	return dal.NewCollectionRef(registrationsCollection, "", clubKey(spaceID, clubID))
+// registrationsCollectionRef is the dalgo collection ref for a space's
+// registrations, parented at /spaces/{spaceID}/ext/kidsclub — a sibling of
+// clubsCollection, not nested under a club. A registration's club is only
+// recorded via the denormalised clubID DBO field, filtered on in ListByClub.
+func registrationsCollectionRef(spaceID string) dal.CollectionRef {
+	spaceKey := dal.NewKeyWithID(spacesCollection, spaceID)
+	moduleKey := dal.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
+	return dal.NewCollectionRef(registrationsCollection, "", moduleKey)
 }
 
 // registrationKey builds the dalgo key for one registration at
-// /spaces/{spaceID}/ext/kidsclub/clubs/{clubID}/registrations/{registrationID}.
-func registrationKey(spaceID, clubID, registrationID string) *dal.Key {
-	return dal.NewKeyWithParentAndID(clubKey(spaceID, clubID), registrationsCollection, registrationID)
+// /spaces/{spaceID}/ext/kidsclub/registrations/{registrationID}.
+func registrationKey(spaceID, registrationID string) *dal.Key {
+	spaceKey := dal.NewKeyWithID(spacesCollection, spaceID)
+	moduleKey := dal.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
+	return dal.NewKeyWithParentAndID(moduleKey, registrationsCollection, registrationID)
 }
 
 // dalgoRegistrationStore is a RegistrationStore backed by a dalgo dal.DB.
@@ -90,7 +97,7 @@ func NewDalgoRegistrationStore(db dal.DB) RegistrationStore {
 func (s *dalgoRegistrationStore) Create(ctx context.Context, r Registration) error {
 	dbo := toRegistrationDBO(r)
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(registrationKey(r.SpaceID, r.ClubID, r.ID), &dbo)
+		rec := dal.NewRecordWithData(registrationKey(r.SpaceID, r.ID), &dbo)
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to persist registration: %w", err)
 		}
@@ -99,7 +106,7 @@ func (s *dalgoRegistrationStore) Create(ctx context.Context, r Registration) err
 }
 
 func (s *dalgoRegistrationStore) ListByClub(ctx context.Context, spaceID, clubID string) ([]Registration, error) {
-	q := dal.From(registrationsCollectionRef(spaceID, clubID)).NewQuery().
+	q := dal.From(registrationsCollectionRef(spaceID)).NewQuery().
 		WhereField("clubID", dal.Equal, clubID).
 		SelectIntoRecord(func() dal.Record {
 			return dal.NewRecordWithIncompleteKey(registrationsCollection, reflect.String, new(registrationDBO))
