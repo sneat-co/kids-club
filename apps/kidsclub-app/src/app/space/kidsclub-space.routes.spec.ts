@@ -1,5 +1,4 @@
 import { Route } from '@angular/router';
-import { ClubDetailsPageComponent } from '@sneat/extension-kidsclub-shared';
 import { templateSpaceRoutes } from './kidsclub-space.routes';
 
 // Task 9: the space shell must provide the space-context params and mount
@@ -19,8 +18,9 @@ describe('templateSpaceRoutes', () => {
     expect(menu).toBeDefined();
   });
 
-  it('mounts ClubDetailsPageComponent at clubs/:clubID', () => {
+  it('mounts ClubDetailsPageComponent at clubs/:clubID', async () => {
     const clubDetails = children.find((r: Route) => r.path === 'clubs/:clubID');
-    expect(clubDetails?.component).toBe(ClubDetailsPageComponent);
+    const cmp = await clubDetails?.loadComponent?.();
+    expect((cmp as any)?.name).toContain('ClubDetailsPageComponent');
   });
 });

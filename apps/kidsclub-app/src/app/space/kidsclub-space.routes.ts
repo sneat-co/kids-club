@@ -1,8 +1,4 @@
 import { Route } from '@angular/router';
-import {
-  ClubDetailsPageComponent,
-  KidsclubSpaceMenuComponent,
-} from '@sneat/extension-kidsclub-shared';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, kidsclub-only space shell. It provides SpaceComponentBaseParams (which
@@ -27,12 +23,18 @@ export const templateSpaceRoutes: Route[] = [
         // SpaceMenuComponent, which hardcodes every sneat-app extension
         // (Assets, Budget, Contacts, …) — none of which exist here.
         path: '',
-        component: KidsclubSpaceMenuComponent,
+        loadComponent: () =>
+          import('@sneat/extension-kidsclub-shared').then(
+            (m) => m.KidsclubSpaceMenuComponent,
+          ),
         outlet: 'menu',
       },
       {
         path: 'clubs/:clubID',
-        component: ClubDetailsPageComponent,
+        loadComponent: () =>
+          import('@sneat/extension-kidsclub-shared').then(
+            (m) => m.ClubDetailsPageComponent,
+          ),
       },
     ],
   },
