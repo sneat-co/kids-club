@@ -1,4 +1,6 @@
 import { Provider } from '@angular/core';
+import { KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
+import { KidsclubService } from './services/kidsclub.service';
 
 // The extension's single root register function: binds EVERY always-on contract
 // token to its concrete implementation in one place, so a host enables the whole
@@ -11,10 +13,9 @@ import { Provider } from '@angular/core';
 // provider bundles instead, so they load only when their route is opened. See the
 // README "Wiring extension services (DI)" section and the frontend-apps standard:
 // https://github.com/sneat-co/sneat-libs/blob/main/docs/extension-standards/frontend-apps.md
-//
-// TEMPORARY (Task 7): the template's ListService (which bound KIDSCLUB_SERVICE)
-// was deleted along with the list demo. Task 8 adds the concrete
-// KidsclubService and re-binds KIDSCLUB_SERVICE here.
 export function provideKidsclubInternal(): Provider[] {
-  return [];
+  return [
+    KidsclubService,
+    { provide: KIDSCLUB_SERVICE, useExisting: KidsclubService },
+  ];
 }

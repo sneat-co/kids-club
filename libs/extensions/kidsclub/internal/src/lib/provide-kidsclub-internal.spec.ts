@@ -1,11 +1,19 @@
+import { TestBed } from '@angular/core/testing';
+import { KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
+import { SneatApiService } from '@sneat/api';
 import { provideKidsclubInternal } from './provide-kidsclub-internal';
+import { KidsclubService } from './services/kidsclub.service';
 
-// TEMPORARY (Task 7): the template's ListService (which bound KIDSCLUB_SERVICE)
-// was deleted along with the list demo. Task 8 re-adds the KIDSCLUB_SERVICE
-// binding once the concrete KidsclubService exists.
 describe('provideKidsclubInternal', () => {
-  it('returns no providers until Task 8 binds the concrete KidsclubService', () => {
-    const providers = provideKidsclubInternal();
-    expect(providers).toEqual([]);
+  it('binds KIDSCLUB_SERVICE to the concrete KidsclubService', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideKidsclubInternal(),
+        { provide: SneatApiService, useValue: {} },
+      ],
+    });
+
+    const service = TestBed.inject(KIDSCLUB_SERVICE);
+    expect(service).toBeInstanceOf(KidsclubService);
   });
 });
