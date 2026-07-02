@@ -53,3 +53,9 @@ vitest.config.*.timestamp*
 .nx/polygraph
 .nx/self-healing
 __screenshots__/
+
+# Firebase emulator logs (apps/kidsclub-app-e2e/scripts/local-stack.sh)
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/

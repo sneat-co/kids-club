@@ -32,14 +32,20 @@ const (
 // carries it, and so the in-memory adapter (which keys collections by name
 // only) stays consistent with the space-scoped record — same rationale as
 // eventius's eventDBO.
+// firestore tags (NOT json): see the matching comment on registrationDBO in
+// registration_store_dalgo.go — the Firestore client only honours
+// "firestore:" struct tags, not "json:". Club reads are all direct key
+// lookups today (no WhereField queries), so this repo didn't hit the bug
+// here, but keeping the wire shape consistent (lowerCamelCase) avoids the
+// same trap if a query is ever added.
 type clubDBO struct {
-	SpaceID        string    `json:"spaceID"`
-	Title          string    `json:"title"`
-	Venue          string    `json:"venue"`
-	ConsentVersion string    `json:"consentVersion"`
-	ConsentText    string    `json:"consentText"`
-	CreatedBy      string    `json:"createdBy"`
-	CreatedAt      time.Time `json:"createdAt"`
+	SpaceID        string    `json:"spaceID" firestore:"spaceID"`
+	Title          string    `json:"title" firestore:"title"`
+	Venue          string    `json:"venue" firestore:"venue"`
+	ConsentVersion string    `json:"consentVersion" firestore:"consentVersion"`
+	ConsentText    string    `json:"consentText" firestore:"consentText"`
+	CreatedBy      string    `json:"createdBy" firestore:"createdBy"`
+	CreatedAt      time.Time `json:"createdAt" firestore:"createdAt"`
 }
 
 func toDBO(c Club) clubDBO {
@@ -97,11 +103,18 @@ func NewDalgoClubStore(db dal.DB) ClubStore {
 func (s *dalgoClubStore) Create(ctx context.Context, c Club) error {
 	dbo := toDBO(c)
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		if err := tx.Set(ctx, dal.NewRecordWithData(clubKey(c.SpaceID, c.ID), &dbo)); err != nil {
+		// SetError(nil) marks the record as "retrieved" (dalgo's Record.Data()
+		// panics otherwise: dalgo2firestore's tx.Set() reads record.Data(), which
+		// requires a record that was either Get()-populated or explicitly
+		// cleared via SetError(nil) — NewRecordWithData() alone isn't enough
+		// despite what its doc comment suggests). Only the in-memory adapter
+		// (used by the unit tests) tolerates the raw record, which is why this
+		// only surfaced against the real Firestore adapter (the e2e's job).
+		if err := tx.Set(ctx, dal.NewRecordWithData(clubKey(c.SpaceID, c.ID), &dbo).SetError(nil)); err != nil {
 			return fmt.Errorf("failed to persist club: %w", err)
 		}
 		public := dbo
-		if err := tx.Set(ctx, dal.NewRecordWithData(publicClubKey(c.ID), &public)); err != nil {
+		if err := tx.Set(ctx, dal.NewRecordWithData(publicClubKey(c.ID), &public).SetError(nil)); err != nil {
 			return fmt.Errorf("failed to persist public club lookup: %w", err)
 		}
 		return nil

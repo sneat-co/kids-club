@@ -22,16 +22,26 @@ const registrationsCollection = "registrations"
 // parent path; the in-memory adapter keys collections by name only, so these
 // fields keep the two backends consistent) — same rationale as eventius's
 // invitationDBO.
+// firestore struct tags (NOT json): the Firestore Go client
+// (cloud.google.com/go/firestore) maps struct fields to document fields via
+// its own "firestore:" tag, ignoring "json:" entirely (see its doc.go) — so
+// without these, every field here would persist under its literal Go name
+// (PascalCase: "SpaceID", "ClubID", …), silently breaking ListByClub's
+// WhereField("spaceID", …) / WhereField("clubID", …) query below (0 results,
+// no error — a real Firestore doc with a "SpaceID" field just never matches
+// a query for "spaceID"). Confirmed via a REST dump of a written doc while
+// chasing the roster e2e always coming back empty despite a successful
+// registration create.
 type registrationDBO struct {
-	ClubID                string                         `json:"clubID"`
-	SpaceID               string                         `json:"spaceID"`
-	ParentUID             string                         `json:"parentUID"`
-	Children              []dto4kidsclub.Child           `json:"children"`
-	EmergencyContactName  string                         `json:"emergencyContactName"`
-	EmergencyContactPhone string                         `json:"emergencyContactPhone"`
-	Pickups               []string                       `json:"pickups"`
-	Consent               dto4kidsclub.ConsentAcceptance `json:"consent"`
-	CreatedAt             time.Time                      `json:"createdAt"`
+	ClubID                string                         `json:"clubID" firestore:"clubID"`
+	SpaceID               string                         `json:"spaceID" firestore:"spaceID"`
+	ParentUID             string                         `json:"parentUID" firestore:"parentUID"`
+	Children              []dto4kidsclub.Child           `json:"children" firestore:"children"`
+	EmergencyContactName  string                         `json:"emergencyContactName" firestore:"emergencyContactName"`
+	EmergencyContactPhone string                         `json:"emergencyContactPhone" firestore:"emergencyContactPhone"`
+	Pickups               []string                       `json:"pickups" firestore:"pickups"`
+	Consent               dto4kidsclub.ConsentAcceptance `json:"consent" firestore:"consent"`
+	CreatedAt             time.Time                      `json:"createdAt" firestore:"createdAt"`
 }
 
 func toRegistrationDBO(r Registration) registrationDBO {
@@ -97,7 +107,10 @@ func NewDalgoRegistrationStore(db dal.DB) RegistrationStore {
 func (s *dalgoRegistrationStore) Create(ctx context.Context, r Registration) error {
 	dbo := toRegistrationDBO(r)
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(registrationKey(r.SpaceID, r.ID), &dbo)
+		// SetError(nil): see the matching comment in club_store_dalgo.go's
+		// Create() — required for dalgo2firestore's tx.Set(), which panics on a
+		// record that was never Get()-populated or explicitly cleared.
+		rec := dal.NewRecordWithData(registrationKey(r.SpaceID, r.ID), &dbo).SetError(nil)
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to persist registration: %w", err)
 		}

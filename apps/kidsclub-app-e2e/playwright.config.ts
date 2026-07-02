@@ -3,7 +3,12 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+// Port 4210 (not the Angular-default 4200): avoids colliding with another
+// app's dev server that may already be bound to 4200 on a shared dev
+// machine — `reuseExistingServer: true` below would otherwise silently
+// attach these tests to that unrelated server instead of failing loudly.
+const PORT = 4210;
+const baseURL = process.env['BASE_URL'] || `http://localhost:${PORT}`;
 
 /**
  * Read environment variables from file.
@@ -24,8 +29,8 @@ export default defineConfig({
   },
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'pnpm exec nx run kidsclub-app:serve',
-    url: 'http://localhost:4200',
+    command: `pnpm exec nx run kidsclub-app:serve --port=${PORT}`,
+    url: baseURL,
     reuseExistingServer: true,
     cwd: workspaceRoot,
     // Cold CI builds the app on first request; allow generous startup time.
