@@ -107,6 +107,7 @@ func (s *dalgoRegistrationStore) Create(ctx context.Context, r Registration) err
 
 func (s *dalgoRegistrationStore) ListByClub(ctx context.Context, spaceID, clubID string) ([]Registration, error) {
 	q := dal.From(registrationsCollectionRef(spaceID)).NewQuery().
+		WhereField("spaceID", dal.Equal, spaceID).
 		WhereField("clubID", dal.Equal, clubID).
 		SelectIntoRecord(func() dal.Record {
 			return dal.NewRecordWithIncompleteKey(registrationsCollection, reflect.String, new(registrationDBO))

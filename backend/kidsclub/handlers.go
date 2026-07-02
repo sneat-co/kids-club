@@ -168,7 +168,8 @@ func (h *Handler) createRegistration(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
 		return
 	}
-	if msg, ok := validateRegistration(body, h.now().UTC().Year()); !ok {
+	now := h.now().UTC()
+	if msg, ok := validateRegistration(body, now.Year()); !ok {
 		writeError(w, http.StatusBadRequest, "bad_request", msg)
 		return
 	}
@@ -188,10 +189,10 @@ func (h *Handler) createRegistration(w http.ResponseWriter, r *http.Request) {
 		Pickups:               body.Pickups,
 		Consent: dto4kidsclub.ConsentAcceptance{
 			Version:    club.ConsentVersion,
-			AcceptedAt: h.now().UTC(),
+			AcceptedAt: now,
 			ByUID:      userID,
 		},
-		CreatedAt: h.now().UTC(),
+		CreatedAt: now,
 	}
 	if err := h.regs.Create(r.Context(), reg); err != nil {
 		writeError(w, http.StatusInternalServerError, "internal", "failed to persist registration")
@@ -230,6 +231,24 @@ func (h *Handler) listRegistrations(w http.ResponseWriter, r *http.Request) {
 	clubID := r.PathValue("clubID")
 
 	if _, ok := h.requireMember(w, r, spaceID); !ok {
+		return
+	}
+
+	club, err := h.clubs.Get(r.Context(), spaceID, clubID)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			writeError(w, http.StatusNotFound, "not_found", "club not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "internal", "failed to read club")
+		return
+	}
+	if club.SpaceID != spaceID {
+		// dalgo2memory keys collections by name and ignores the parent path, so
+		// Get can resolve a clubID that actually belongs to another space; the
+		// denormalised SpaceID field is the real ownership check (mirrors
+		// eventius's ListByEvent double WHERE).
+		writeError(w, http.StatusNotFound, "not_found", "club not found")
 		return
 	}
 

@@ -66,3 +66,30 @@ func TestRegistrationStore_ListByClub_FiltersAndOrdersNewestFirst(t *testing.T) 
 		t.Fatalf("round-trip mismatch for older registration: %+v", got[1])
 	}
 }
+
+// TestRegistrationStore_ListByClub_FiltersBySpaceToo proves ListByClub scopes
+// its query to the given spaceID as well as clubID: a club id colliding
+// across spaces (or, under dalgo2memory, any registration sharing the same
+// clubID) in a different space must never be returned.
+func TestRegistrationStore_ListByClub_FiltersBySpaceToo(t *testing.T) {
+	s := NewDalgoRegistrationStore(dalgo2memory.NewDB())
+	ctx := context.Background()
+
+	spaceA := newTestRegistration("r1", "clubX", time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
+	spaceB := newTestRegistration("r2", "clubX", time.Date(2026, 7, 2, 9, 0, 0, 0, time.UTC))
+	spaceB.SpaceID = "s2"
+
+	for _, r := range []Registration{spaceA, spaceB} {
+		if err := s.Create(ctx, r); err != nil {
+			t.Fatalf("create %s: %v", r.ID, err)
+		}
+	}
+
+	got, err := s.ListByClub(ctx, "s1", "clubX")
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(got) != 1 || got[0].ID != "r1" {
+		t.Fatalf("expected only s1's registration [r1], got %+v", got)
+	}
+}

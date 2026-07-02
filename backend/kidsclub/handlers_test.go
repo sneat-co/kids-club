@@ -522,6 +522,36 @@ func TestListRegistrations_AuthGates(t *testing.T) {
 	}
 }
 
+// TestListRegistrations_CrossSpaceClub404 proves that a member of spaceA
+// cannot read spaceB's club roster by requesting spaceA's path with spaceB's
+// clubID: the club must be owned by the path's spaceID, not just any space
+// the caller happens to belong to.
+func TestListRegistrations_CrossSpaceClub404(t *testing.T) {
+	const hostA, spaceA, hostB, spaceB, parent = "hostA", "spaceA", "hostB", "spaceB", "parentP"
+	clk := &fixedClock{t: testTime(t)}
+	srv, _, _ := newTestServer(t, map[string]bool{
+		hostA + "@" + spaceA: true,
+		hostB + "@" + spaceB: true,
+	}, clk)
+	clubB := createClubDirect(t, srv.URL, spaceB, hostB)
+
+	regResp := doReq(t, http.MethodPost, srv.URL+"/v0/api4kidsclub/clubs/"+clubB+"/registrations", parent, validRegistrationBody())
+	if regResp.StatusCode != http.StatusCreated {
+		t.Fatalf("seed registration: expected 201, got %d", regResp.StatusCode)
+	}
+	regResp.Body.Close()
+
+	url := srv.URL + "/v0/api4kidsclub/spaces/" + spaceA + "/clubs/" + clubB + "/registrations"
+	resp := doReq(t, http.MethodGet, url, hostA, nil)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("cross-space club: expected 404, got %d", resp.StatusCode)
+	}
+	raw := decodeRawJSON(t, resp)
+	if bytes.Contains(raw, []byte("EmergencyContact")) || bytes.Contains(raw, []byte("Bob Parent")) {
+		t.Fatalf("cross-space club: response must not leak roster data, got %q", raw)
+	}
+}
+
 // --- NewHandler nil defaults (Task 6 wires nil for now/newID) ---
 
 func TestNewHandler_NilNowAndIDGenUseDefaults(t *testing.T) {
