@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { getStandardSneatProviders } from '@sneat/app';
+import { SneatUserService } from '@sneat/auth-core';
 import { KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
+import { SpaceService } from '@sneat/space-services';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import { kidsclubAppEnvironmentConfig } from '../../environments/environment';
 import { NewClubPageComponent } from './new-club-page.component';
 
@@ -44,5 +48,117 @@ describe('NewClubPageComponent', () => {
     expect(component['canSubmit']).toBe(false);
     component['customVenue'] = 'Riverside Hall';
     expect(component['canSubmit']).toBe(true);
+  });
+});
+
+// Submit-flow tests (Task 9 review gap): drive the page off a faked
+// SneatUserService.userState — the same technique rsvp-express's
+// new-occasion-page.component.spec.ts uses for its on-ramp — and spy on
+// KIDSCLUB_SERVICE / SpaceService (the latter is provided at the component
+// level, see the note above, so it's swapped via TestBed.overrideComponent,
+// mirroring HappeningSlotModalComponent's spec in sneat-libs) to assert the
+// create -> navigate hand-off and its error path.
+function setupSubmitFlow(
+  userState: unknown,
+  createClub: ReturnType<typeof vi.fn>,
+  createSpace: ReturnType<typeof vi.fn> = vi.fn().mockReturnValue(of({ id: 'space1' })),
+) {
+  const userState$ = new BehaviorSubject<unknown>(userState);
+  TestBed.configureTestingModule({
+    imports: [NewClubPageComponent],
+    providers: [
+      provideRouter([]),
+      {
+        provide: SneatUserService,
+        useValue: { userState: userState$, currentUserID: 'u1' },
+      },
+      { provide: KIDSCLUB_SERVICE, useValue: { createClub } },
+    ],
+  }).overrideComponent(NewClubPageComponent, {
+    set: { providers: [{ provide: SpaceService, useValue: { createSpace } }] },
+  });
+  const router = TestBed.inject(Router);
+  const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+  const fixture = TestBed.createComponent(NewClubPageComponent);
+  fixture.detectChanges();
+  return { fixture, navigate, createClub, createSpace };
+}
+
+const operatorWithBusinessSpace = {
+  status: 'authenticated',
+  user: { uid: 'u1', isAnonymous: false, emailVerified: true, providerData: [] },
+  record: {
+    title: 'Test Operator',
+    spaces: { s1: { title: 'My Biz', type: 'company', roles: ['creator'] } },
+  },
+};
+
+const operatorWithNoSpace = {
+  status: 'authenticated',
+  user: { uid: 'u1', isAnonymous: false, emailVerified: true, providerData: [] },
+  record: { title: 'Test Operator', spaces: {} },
+};
+
+describe('NewClubPageComponent submit()', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it("creates the club in the operator's business space and navigates to its details page", async () => {
+    const createClub = vi
+      .fn()
+      .mockReturnValue(of({ id: 'club1', publicPath: '/c/club1' }));
+    const { fixture, navigate } = setupSubmitFlow(
+      operatorWithBusinessSpace,
+      createClub,
+    );
+    const component = fixture.componentInstance;
+    component['title'] = 'Sunny Days';
+    await component['submit']();
+    expect(createClub).toHaveBeenCalledWith(
+      's1',
+      expect.objectContaining({ title: 'Sunny Days' }),
+    );
+    expect(navigate).toHaveBeenCalledWith(
+      ['/space', 'company', 's1', 'clubs', 'club1'],
+      { replaceUrl: true },
+    );
+  });
+
+  it('surfaces an inline error and re-enables submit when createClub fails, without navigating', async () => {
+    const createClub = vi
+      .fn()
+      .mockReturnValue(throwError(() => ({ error: { message: 'Boom' } })));
+    const { fixture, navigate } = setupSubmitFlow(
+      operatorWithBusinessSpace,
+      createClub,
+    );
+    const component = fixture.componentInstance;
+    component['title'] = 'Sunny Days';
+    await component['submit']();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(component['error']()).toBe('Boom');
+    expect(component['submitting']()).toBe(false);
+  });
+
+  it('creates a business space first when the operator has none, then creates the club in it', async () => {
+    const createClub = vi
+      .fn()
+      .mockReturnValue(of({ id: 'club2', publicPath: '/c/club2' }));
+    const createSpace = vi.fn().mockReturnValue(of({ id: 'newSpace' }));
+    const { fixture, navigate } = setupSubmitFlow(
+      operatorWithNoSpace,
+      createClub,
+      createSpace,
+    );
+    const component = fixture.componentInstance;
+    component['title'] = 'Sunny Days';
+    await component['submit']();
+    expect(createSpace).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'company', title: 'Sunny Days' }),
+    );
+    expect(createClub).toHaveBeenCalledWith('newSpace', expect.anything());
+    expect(navigate).toHaveBeenCalledWith(
+      ['/space', 'company', 'newSpace', 'clubs', 'club2'],
+      { replaceUrl: true },
+    );
   });
 });
