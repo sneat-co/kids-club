@@ -29,35 +29,9 @@
     </ion-select>
   </ion-item>
 
-  <!-- Lists of the selected space. -->
-  <ion-item
-    tappable
-    [routerLink]="spacePageUrl('lists')"
-    routerDirection="root"
-    [disabled]="$disabled()"
-    (click)="closeMenu()"
-  >
-    <ion-icon name="list-outline" slot="start" />
-    <ion-label>Lists</ion-label>
-  </ion-item>
-
-  @for (group of $listGroups(); track group.id) {
-    @for (list of group.lists || []; track list.id) {
-      <ion-item
-        tappable
-        class="ion-padding-start"
-        [routerLink]="spacePageUrl('list/' + list.type + '/' + list.id)"
-        routerDirection="root"
-        [disabled]="$disabled()"
-        (click)="closeMenu()"
-      >
-        @if (list.emoji) {
-          <ion-note slot="start">{{ list.emoji }}</ion-note>
-        }
-        <ion-label>{{ list.title || list.id }}</ion-label>
-      </ion-item>
-    }
-  }
+  <!-- TODO(Task 9/10): club + roster navigation items go here once the real
+       kidsclub routes exist. The template's "Lists" + list-group items were
+       removed in Task 7 along with the list demo. -->
 
   <sneat-auth-menu-item />
 </ion-list>

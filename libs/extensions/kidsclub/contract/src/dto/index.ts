@@ -1,3 +1,2 @@
-export * from './list';
-export * from './list-group';
-export * from './kidsclub-team';
+export * from './club';
+export * from './registration';

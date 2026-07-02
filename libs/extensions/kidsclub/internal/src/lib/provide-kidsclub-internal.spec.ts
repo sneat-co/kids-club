@@ -1,14 +1,11 @@
-import { KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
-import { ListService } from './services';
 import { provideKidsclubInternal } from './provide-kidsclub-internal';
 
+// TEMPORARY (Task 7): the template's ListService (which bound KIDSCLUB_SERVICE)
+// was deleted along with the list demo. Task 8 re-adds the KIDSCLUB_SERVICE
+// binding once the concrete KidsclubService exists.
 describe('provideKidsclubInternal', () => {
-  it('provides ListService and binds it to KIDSCLUB_SERVICE', () => {
+  it('returns no providers until Task 8 binds the concrete KidsclubService', () => {
     const providers = provideKidsclubInternal();
-    expect(providers).toContain(ListService);
-    expect(providers).toContainEqual({
-      provide: KIDSCLUB_SERVICE,
-      useExisting: ListService,
-    });
+    expect(providers).toEqual([]);
   });
 });
