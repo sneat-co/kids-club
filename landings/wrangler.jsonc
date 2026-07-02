@@ -14,8 +14,6 @@
     "run_worker_first": true,
     "not_found_handling": "none"
   },
-  // TODO(hosting): replace example.com with your real apex domain.
-  //
   // APEX-ONLY BY DEFAULT (recommended). The apex is the single canonical host.
   // It is attached to this worker as a Cloudflare **Custom Domain** (Cloudflare
   // manages the proxied DNS record + TLS cert).
@@ -30,6 +28,6 @@
   // Do it once in the Cloudflare dashboard (or with a DNS-scoped token), then
   // CI keeps the worker in sync. See docs/HOSTING.md.
   "routes": [
-    { "pattern": "example.com", "custom_domain": true }
+    { "pattern": "kids-club.app", "custom_domain": true }
   ]
 }

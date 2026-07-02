@@ -2,21 +2,17 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ServiceCard from "../components/ServiceCard.astro";
 
-// TODO(copy): replace all placeholder copy below with your product's messaging.
-// This is a generic, working skeleton — see surpriseless.com / requoter.app for
-// real, fleshed-out examples built from the same components.
-
 const steps = [
-  { icon: "1️⃣", title: "First step", text: "Describe the first thing a user does." },
-  { icon: "2️⃣", title: "Second step", text: "Describe the second thing a user does." },
-  { icon: "3️⃣", title: "Third step", text: "Describe the third thing a user does." },
-  { icon: "4️⃣", title: "Fourth step", text: "Describe the payoff." },
+  { icon: "🏷️", title: "Post the QR", text: "Set up your club and put the QR code at the door or front desk." },
+  { icon: "📱", title: "Parents scan & fill in", text: "Child details, allergies and an emergency contact — once, before they arrive." },
+  { icon: "🎟️", title: "Spot reserved", text: "A capacity-limited spot is booked, so the club never overfills." },
+  { icon: "🌅", title: "Roster's already there", text: "You open up to a filled roster instead of a stack of paper forms." },
 ];
 
 const why = [
-  { icon: "⏱️", title: "Save time" },
-  { icon: "💸", title: "Save money" },
-  { icon: "🔒", title: "You own your data" },
+  { icon: "🧾", title: "No more paperwork" },
+  { icon: "📱", title: "QR-code simple — nothing to install" },
+  { icon: "🔒", title: "Parents control their own data" },
 ];
 ---
 
@@ -24,18 +20,19 @@ const why = [
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <h1>A clear, benefit-led <span class="accent">headline.</span></h1>
+      <h1>Paperless kids-club registration — <span class="accent">parents pre-register from a QR code before they arrive.</span></h1>
       <p class="lede">
-        One or two sentences that explain the promise of your product in plain
-        language — what changes for the user, stated as an outcome.
+        Families show up in the evening, the club's already closed, and it's a
+        clipboard queue the next morning. Kids Club removes that queue: parents
+        pre-register and book a spot from a QR code before they ever set foot
+        in the club.
       </p>
 
       <div class="cta-row">
-        <a class="btn btn-primary" href="/login">Get started free</a>
-        <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
+        <a class="btn btn-primary" href="/new-club">Open your club</a>
       </div>
 
-      <p class="microcopy">✨ A few trust signals · 🔒 Privacy-first · 🆓 Free to start</p>
+      <p class="microcopy">📋 No more clipboard queues · 🔒 Parents control their data</p>
     </div>
   </section>
 
@@ -44,7 +41,7 @@ const why = [
     <div class="container">
       <div class="text-center section-head">
         <p class="eyebrow">How it works</p>
-        <h2>Three or four simple steps</h2>
+        <h2>From QR code to filled roster</h2>
       </div>
       <div class="grid grid-4">
         {steps.map((s) => (
@@ -66,19 +63,27 @@ const why = [
         <h2>What you get today — and what's coming</h2>
       </div>
 
-      <div class="grid grid-2 featured">
+      <div class="grid grid-3 featured">
         <ServiceCard
-          icon="✅"
-          title="A live capability"
-          examples="Describe a thing the product does today. Use status='live' and an href to drive the primary action."
+          icon="🎟️"
+          title="Pre-register & book a spot"
+          examples="Parents scan the QR code, fill in the family details once, and reserve a limited spot before they arrive."
           status="live"
-          href="/login"
-          cta="Try it"
+          href="/new-club"
+          cta="Open your club"
         />
         <ServiceCard
-          icon="🧩"
-          title="Something on the roadmap"
-          examples="Describe a capability that's coming soon. Use status='soon' to show a 'Coming soon' pill."
+          icon="🌅"
+          title="Wake up to a filled roster"
+          examples="No more morning clipboard queue — the roster fills itself overnight, ready when you open."
+          status="live"
+          href="/new-club"
+          cta="Open your club"
+        />
+        <ServiceCard
+          icon="🛡️"
+          title="Safe pickup & check-in"
+          examples="QR check-in and check-out with authorized-pickup verification, so only approved adults collect a child."
           status="soon"
         />
       </div>
@@ -106,9 +111,9 @@ const why = [
   <!-- Final CTA -->
   <section class="section cta-band">
     <div class="container text-center">
-      <h2>A closing call to action</h2>
-      <p>One line that removes the last bit of friction — it's free, fast, private, etc.</p>
-      <a class="btn btn-primary" href="/login">Get started free</a>
+      <h2>First operators get it free</h2>
+      <p>We're onboarding our first kids clubs now — first operators get it free, get in touch.</p>
+      <a class="btn btn-primary" href="/new-club">Open your club</a>
     </div>
   </section>
 </BaseLayout>
