@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	dto4kidsclub "github.com/sneat-co/kids-club-contract/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
 // registrationsCollection is the module-level collection holding all of a

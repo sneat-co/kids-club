@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
-	dto4kidsclub "github.com/sneat-co/kids-club-contract/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
 // --- test fakes for the auth/membership ports ---

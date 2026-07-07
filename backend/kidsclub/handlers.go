@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	dto4kidsclub "github.com/sneat-co/kids-club-contract/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
 // initialConsentVersion is the club consent version stamped at create. This
@@ -28,7 +28,7 @@ const maxChildAge = 21
 
 // Handler wires the kidsclub HTTP endpoints onto the stores with the
 // auth/membership ports. It implements the operations in
-// kids-club-contract/typespec/api4kidsclub.tsp.
+// ext-kids-club/typespec/api4kidsclub.tsp.
 type Handler struct {
 	clubs      ClubStore
 	regs       RegistrationStore
@@ -57,7 +57,7 @@ func randomID() string {
 }
 
 // Register mounts the kidsclub routes. Route shapes are frozen in
-// kids-club-contract/typespec/api4kidsclub.tsp.
+// ext-kids-club/typespec/api4kidsclub.tsp.
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v0/api4kidsclub/spaces/{spaceID}/clubs", h.createClub)
 	// getClubPublic is PUBLIC: no bearer — clubID possession is the gate,

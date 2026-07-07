@@ -1,6 +1,6 @@
 // Wire DTOs for a child registration and the operator's roster. Field names
 // mirror the Go source of truth 1:1 (json tags in
-// kids-club-contract/backend/dto4kidsclub/dto.go) — keep them in sync.
+// ext-kids-club/backend/dto4kidsclub/dto.go) — keep them in sync.
 
 export interface IChild {
   name: string;

@@ -1,6 +1,6 @@
 // Wire DTOs for club creation and the public club projection. Field names
 // mirror the Go source of truth 1:1 (json tags in
-// kids-club-contract/backend/dto4kidsclub/dto.go) — keep them in sync.
+// ext-kids-club/backend/dto4kidsclub/dto.go) — keep them in sync.
 
 export interface ICreateClubRequest {
   title: string;

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	dto4kidsclub "github.com/sneat-co/kids-club-contract/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
 // Registration is a parent's submission of one or more children to a club,

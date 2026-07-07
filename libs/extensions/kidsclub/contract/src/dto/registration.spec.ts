@@ -7,7 +7,7 @@ import {
 } from './registration';
 
 // Type-level + simple runtime shape checks. These exist to catch accidental
-// drift from the Go wire contract (kids-club-contract/backend/dto4kidsclub/dto.go)
+// drift from the Go wire contract (ext-kids-club/backend/dto4kidsclub/dto.go)
 // — field names below must byte-match its json tags.
 describe('registration DTOs', () => {
   it('accepts a minimal child (only required fields)', () => {
