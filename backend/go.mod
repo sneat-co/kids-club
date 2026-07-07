@@ -4,7 +4,7 @@ go 1.26
 
 require (
 	github.com/dal-go/dalgo v0.62.2
-	github.com/sneat-co/ext-kids-club/backend v0.0.0-20260702065903-0bfbd834f36e
+	github.com/sneat-co/ext-kids-club/backend v0.0.1
 )
 
 require (
