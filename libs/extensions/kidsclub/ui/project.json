@@ -1,7 +1,7 @@
 {
-  "name": "ext-kidsclub-shared",
+  "name": "ext-kidsclub-ui",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/extensions/kidsclub/shared/src",
+  "sourceRoot": "libs/extensions/kidsclub/ui/src",
   "prefix": "lib",
   "projectType": "library",
   "release": {
@@ -14,8 +14,8 @@
     }
   },
   "tags": [
-    "type:shared",
-    "scope:kidsclub"
+    "layer:ui",
+    "domain:kidsclub"
   ],
   "targets": {
     "build": {
@@ -24,12 +24,12 @@
         "{workspaceRoot}/dist/{projectRoot}"
       ],
       "options": {
-        "project": "libs/extensions/kidsclub/shared/ng-package.json",
-        "tsConfig": "libs/extensions/kidsclub/shared/tsconfig.lib.json"
+        "project": "libs/extensions/kidsclub/ui/ng-package.json",
+        "tsConfig": "libs/extensions/kidsclub/ui/tsconfig.lib.json"
       },
       "configurations": {
         "production": {
-          "tsConfig": "libs/extensions/kidsclub/shared/tsconfig.lib.prod.json"
+          "tsConfig": "libs/extensions/kidsclub/ui/tsconfig.lib.prod.json"
         },
         "development": {}
       },
@@ -44,7 +44,7 @@
       "executor": "@nx/angular:unit-test",
       "options": {
         "watch": false,
-        "runnerConfig": "libs/extensions/kidsclub/shared/vitest.config.ts"
+        "runnerConfig": "libs/extensions/kidsclub/ui/vitest.config.ts"
       }
     },
     "lint": {

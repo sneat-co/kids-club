@@ -37,7 +37,7 @@ export const templateSpaceRoutes: Route[] = [
         // (Assets, Budget, Contacts, …) — none of which exist here.
         path: '',
         loadComponent: () =>
-          import('@sneat/extension-kidsclub-shared').then(
+          import('@sneat/extension-kidsclub-ui').then(
             (m) => m.KidsclubSpaceMenuComponent,
           ),
         outlet: 'menu',
@@ -45,7 +45,7 @@ export const templateSpaceRoutes: Route[] = [
       {
         path: 'clubs/:clubID',
         loadComponent: () =>
-          import('@sneat/extension-kidsclub-shared').then(
+          import('@sneat/extension-kidsclub-ui').then(
             (m) => m.ClubDetailsPageComponent,
           ),
       },

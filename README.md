@@ -1,12 +1,8 @@
 # sneat-ext-template
 
-A template for starting a new **Sneat frontend extension** — an Nx workspace
-with an Angular + Ionic app that mounts a Sneat extension (the
-`contract` / `internal` / `shared` library triad) on the standard Sneat app
-shell (auth, spaces, UI).
-
-It is the frontend counterpart to [`sneat-mod-template`](https://github.com/sneat-co/sneat-mod-template)
-(which scaffolds the Go module/backend).
+Kids Club is the private runtime workspace for the Kids Club Sneat extension.
+Its public DTOs and service tokens are published separately as
+[`@sneat/extension-kidsclub-contract`](https://www.npmjs.com/package/@sneat/extension-kidsclub-contract).
 
 ## Stack
 
@@ -23,27 +19,26 @@ apps/
   kidsclub-app/        # the Ionic app (composition root)
   kidsclub-app-e2e/    # Playwright e2e
 libs/extensions/kidsclub/
-  contract/            # @sneat/extension-kidsclub-contract  — tokens & DTOs
-  internal/            # @sneat/extension-kidsclub-internal   — service impls + provideKidsclubInternal()
-  shared/              # @sneat/extension-kidsclub-shared     — pages/components
-landings/              # static Astro marketing site (the public apex) — see docs/HOSTING.md
+  runtime/             # @sneat/extension-kidsclub — service implementations + providers
+  ui/                  # @sneat/extension-kidsclub-ui — pages and components
+landings/              # static Astro marketing site
 ```
 
 ## Wiring extension services (DI)
 
-Consumers depend only on **`contract`** tokens; the **`internal`** lib binds those
+Consumers depend only on published **contract** tokens; the private **runtime** lib binds those
 tokens to implementations. There are two places to bind, and the choice matters
 for startup cost. Full rationale in the
 [frontend-apps standard](https://github.com/sneat-co/sneat-libs/blob/main/docs/extension-standards/frontend-apps.md).
 
-**1. Root register function — `provideKidsclubInternal()` (default).** One function
+**1. Root register function — `provideKidsclub()` (default).** One function
 binds **every** always-on contract token; the app calls it once at bootstrap
 (`apps/kidsclub-app/src/main.ts`). Single wiring call, single audit site, no
 unbound-token crashes.
 
 ```ts
-// libs/extensions/kidsclub/internal/src/lib/provide-kidsclub-internal.ts
-export function provideKidsclubInternal(): Provider[] {
+// libs/extensions/kidsclub/runtime/src/lib/provide-kidsclub.ts
+export function provideKidsclub(): Provider[] {
   return [ListService, { provide: KIDSCLUB_SERVICE, useExisting: ListService }];
 }
 ```
@@ -57,7 +52,7 @@ load **only when the route activates**. `internal` may import `shared`, so the
 route can lazy-load the shared page while the page still injects only the token:
 
 ```ts
-// libs/extensions/kidsclub/internal/src/lib/provide-kidsclub-<feature>.ts
+// libs/extensions/kidsclub/runtime/src/lib/provide-kidsclub-<feature>.ts
 export function provideKidsclub<Feature>(): Provider[] {
   return [
     HeavyDep,                                       // not providedIn:'root'
@@ -71,14 +66,14 @@ export const template<Feature>Routes: Route[] = [
     path: '<feature>/:id',
     providers: [...provideKidsclub<Feature>()],     // route-scoped, lazy
     loadComponent: () =>
-      import('@sneat/extension-kidsclub-shared').then((m) => m.<Feature>PageComponent),
+      import('@sneat/extension-kidsclub-ui').then((m) => m.<Feature>PageComponent),
   },
 ];
 ```
 
 The host mounts `...template<Feature>Routes` under its space shell; the same export
 serves both `kidsclub-app` and the main Sneat app. Rule of thumb: **bind in
-`provideKidsclubInternal()` by default; move a binding to a route-scoped bundle
+`provideKidsclub()` by default; move a binding to a route-scoped bundle
 when it is used on one route only *and* pulls in a heavy/cross-extension dep.**
 
 ## Create a new extension

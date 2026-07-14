@@ -2,7 +2,7 @@ import { KidsclubAppStateService } from './kidsclub-app-state.service';
 
 // The shared lib's list-demo route/page specs were removed in Task 7 along
 // with the template list demo. This exercises the one remaining
-// lib-local service so `nx test ext-kidsclub-shared` keeps a real suite.
+// lib-local service so `nx test ext-kidsclub-ui` keeps a real suite.
 describe('KidsclubAppStateService', () => {
   beforeEach(() => localStorage.clear());
 

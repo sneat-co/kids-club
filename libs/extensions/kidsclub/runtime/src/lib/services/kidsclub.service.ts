@@ -12,7 +12,7 @@ import {
 } from '@sneat/extension-kidsclub-contract';
 
 // KidsclubService is the concrete IKidsclubService implementation, bound to
-// KIDSCLUB_SERVICE by provideKidsclubInternal(). It is a thin wrapper over
+// KIDSCLUB_SERVICE by provideKidsclub(). It is a thin wrapper over
 // SneatApiService — one method per backend route, no extra behavior.
 @Injectable()
 export class KidsclubService implements IKidsclubService {

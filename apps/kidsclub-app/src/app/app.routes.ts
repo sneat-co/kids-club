@@ -10,7 +10,7 @@ export const appRoutes: Route[] = [
     // off to /club/:clubID/register on "Register your child".
     path: 'club/:clubID',
     loadComponent: () =>
-      import('@sneat/extension-kidsclub-shared').then(
+      import('@sneat/extension-kidsclub-ui').then(
         (m) => m.ClubPublicPageComponent,
       ),
   },
@@ -25,7 +25,7 @@ export const appRoutes: Route[] = [
     // back to /club/:clubID with ?registered=1 (replaceUrl).
     path: 'club/:clubID/register',
     loadComponent: () =>
-      import('@sneat/extension-kidsclub-shared').then(
+      import('@sneat/extension-kidsclub-ui').then(
         (m) => m.KidRegistrationFormComponent,
       ),
     canActivate: [AuthGuard],

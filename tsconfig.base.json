@@ -15,14 +15,11 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@sneat/extension-kidsclub-contract": [
-        "./libs/extensions/kidsclub/contract/src/index.ts"
+      "@sneat/extension-kidsclub-ui": [
+        "./libs/extensions/kidsclub/ui/src/index.ts"
       ],
-      "@sneat/extension-kidsclub-shared": [
-        "./libs/extensions/kidsclub/shared/src/index.ts"
-      ],
-      "@sneat/extension-kidsclub-internal": [
-        "./libs/extensions/kidsclub/internal/src/index.ts"
+      "@sneat/extension-kidsclub": [
+        "./libs/extensions/kidsclub/runtime/src/index.ts"
       ]
     }
   },

@@ -93,9 +93,8 @@
   },
   "release": {
     "projects": [
-      "ext-kidsclub-contract",
-      "ext-kidsclub-internal",
-      "ext-kidsclub-shared"
+      "ext-kidsclub-runtime",
+      "ext-kidsclub-ui"
     ],
     "projectsRelationship": "independent",
     "docker": {

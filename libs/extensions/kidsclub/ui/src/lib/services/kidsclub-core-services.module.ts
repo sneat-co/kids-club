@@ -6,7 +6,7 @@ import {
 
 // Provides the template UI-state service. The concrete ListService is no longer
 // provided here — it is bound to the KIDSCLUB_SERVICE contract token by
-// provideKidsclubInternal() at app bootstrap (the app is the composition root).
+// provideKidsclub() at app bootstrap (the app is the composition root).
 @NgModule({
   providers: [
     {

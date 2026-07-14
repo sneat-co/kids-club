@@ -1,7 +1,7 @@
 {
-  "name": "ext-kidsclub-internal",
+  "name": "ext-kidsclub-runtime",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/extensions/kidsclub/internal/src",
+  "sourceRoot": "libs/extensions/kidsclub/runtime/src",
   "prefix": "lib",
   "projectType": "library",
   "release": {
@@ -14,8 +14,8 @@
     }
   },
   "tags": [
-    "type:internal",
-    "scope:kidsclub"
+    "layer:runtime",
+    "domain:kidsclub"
   ],
   "targets": {
     "build": {
@@ -24,12 +24,12 @@
         "{workspaceRoot}/dist/{projectRoot}"
       ],
       "options": {
-        "project": "libs/extensions/kidsclub/internal/ng-package.json",
-        "tsConfig": "libs/extensions/kidsclub/internal/tsconfig.lib.json"
+        "project": "libs/extensions/kidsclub/runtime/ng-package.json",
+        "tsConfig": "libs/extensions/kidsclub/runtime/tsconfig.lib.json"
       },
       "configurations": {
         "production": {
-          "tsConfig": "libs/extensions/kidsclub/internal/tsconfig.lib.prod.json"
+          "tsConfig": "libs/extensions/kidsclub/runtime/tsconfig.lib.prod.json"
         },
         "development": {}
       },
@@ -44,7 +44,7 @@
       "executor": "@nx/angular:unit-test",
       "options": {
         "watch": false,
-        "runnerConfig": "libs/extensions/kidsclub/internal/vitest.config.ts"
+        "runnerConfig": "libs/extensions/kidsclub/runtime/vitest.config.ts"
       }
     },
     "lint": {

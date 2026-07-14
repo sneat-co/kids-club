@@ -14,7 +14,7 @@ import {
 import { SneatApiBaseUrl } from '@sneat/api';
 import type { SneatApp } from '@sneat/core';
 import { authRoutes } from '@sneat/auth-ui';
-import { provideKidsclubInternal } from '@sneat/extension-kidsclub-internal';
+import { provideKidsclub } from '@sneat/extension-kidsclub';
 import { App } from './app/app';
 import { appRoutes } from './app/app.routes';
 import { kidsclubAppEnvironmentConfig } from './environments/environment';
@@ -37,8 +37,8 @@ bootstrapApplication(App, {
       ? [{ provide: SneatApiBaseUrl, useValue: 'http://localhost:4300/v0/' }]
       : []),
     // Bind the template contract token (KIDSCLUB_SERVICE) to its concrete
-    // implementation. The app is the composition root and may wire -internal.
-    ...provideKidsclubInternal(),
+    // implementation. The app is the composition root and wires the runtime.
+    ...provideKidsclub(),
     // `as SneatApp`: the template's placeholder appId isn't in @sneat/core's
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).

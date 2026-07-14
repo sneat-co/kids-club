@@ -95,6 +95,9 @@ importers:
       '@sneat/extension-contactus-shared':
         specifier: ^0.12.3
         version: 0.12.3(3c66df4c38ad4a960ee0828d04f9a40e)
+      '@sneat/extension-kidsclub-contract':
+        specifier: ^0.0.2
+        version: 0.0.2(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2)
       '@sneat/grid':
         specifier: ^0.22.0
         version: 0.22.0(@angular/common@21.2.9(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2))(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))
@@ -4132,6 +4135,12 @@ packages:
       '@sneat/space-models': ^0.12.0
       '@sneat/space-services': ^0.12.0
       '@sneat/ui': ^0.12.0
+      rxjs: ^7.0.0
+
+  '@sneat/extension-kidsclub-contract@0.0.2':
+    resolution: {integrity: sha512-K59L98C7YBU6n5kTmuRHm8+z1P568bA2PwdEHgg1xHBw/glYrzIfUUfLUpYJvyZmMh/y4/1hrCaJE1MkH6K4TA==}
+    peerDependencies:
+      '@angular/core': ^21.0.0
       rxjs: ^7.0.0
 
   '@sneat/grid@0.22.0':
@@ -15242,6 +15251,11 @@ snapshots:
       '@sneat/ui': 0.22.0(@angular/common@21.2.9(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2))(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))(@ionic/angular@8.8.6(0a9b76cd9bc4601e385662289c29b800))(@sneat/logging@0.22.0(c0c2513220299e94a726c4469264c3da))
       rxjs: 7.8.2
       tslib: 2.8.1
+
+  '@sneat/extension-kidsclub-contract@0.0.2(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2)':
+    dependencies:
+      '@angular/core': 21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0)
+      rxjs: 7.8.2
 
   '@sneat/grid@0.22.0(@angular/common@21.2.9(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2))(@angular/core@21.2.9(@angular/compiler@21.2.9)(rxjs@7.8.2)(zone.js@0.16.0))':
     dependencies:
