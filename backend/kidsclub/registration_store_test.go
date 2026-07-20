@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
@@ -36,7 +36,7 @@ func newTestRegistration(id, clubID string, createdAt time.Time) Registration {
 // same space, ordered newest-first by CreatedAt, with children/consent
 // fields intact.
 func TestRegistrationStore_ListByClub_FiltersAndOrdersNewestFirst(t *testing.T) {
-	s := NewDalgoRegistrationStore(dalgo2memory.NewDB())
+	s := NewDalgoRegistrationStore(sneatcoretesting.NewMemoryDB())
 	ctx := context.Background()
 
 	older := newTestRegistration("r1", "c1", time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
@@ -72,7 +72,7 @@ func TestRegistrationStore_ListByClub_FiltersAndOrdersNewestFirst(t *testing.T) 
 // across spaces (or, under dalgo2memory, any registration sharing the same
 // clubID) in a different space must never be returned.
 func TestRegistrationStore_ListByClub_FiltersBySpaceToo(t *testing.T) {
-	s := NewDalgoRegistrationStore(dalgo2memory.NewDB())
+	s := NewDalgoRegistrationStore(sneatcoretesting.NewMemoryDB())
 	ctx := context.Background()
 
 	spaceA := newTestRegistration("r1", "clubX", time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))

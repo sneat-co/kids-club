@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
 func newTestClub() Club {
@@ -18,7 +18,7 @@ func newTestClub() Club {
 }
 
 func TestClubStoreCreateGet(t *testing.T) {
-	s := NewDalgoClubStore(dalgo2memory.NewDB())
+	s := NewDalgoClubStore(sneatcoretesting.NewMemoryDB())
 	ctx := context.Background()
 	if err := s.Create(ctx, newTestClub()); err != nil {
 		t.Fatal(err)
@@ -33,14 +33,14 @@ func TestClubStoreCreateGet(t *testing.T) {
 }
 
 func TestClubStoreGetMissing(t *testing.T) {
-	s := NewDalgoClubStore(dalgo2memory.NewDB())
+	s := NewDalgoClubStore(sneatcoretesting.NewMemoryDB())
 	if _, err := s.Get(context.Background(), "s1", "nope"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("want ErrNotFound, got %v", err)
 	}
 }
 
 func TestClubStoreResolvePublic(t *testing.T) {
-	s := NewDalgoClubStore(dalgo2memory.NewDB())
+	s := NewDalgoClubStore(sneatcoretesting.NewMemoryDB())
 	ctx := context.Background()
 	if err := s.Create(ctx, newTestClub()); err != nil {
 		t.Fatal(err)
