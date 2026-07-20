@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
@@ -62,7 +62,7 @@ func itoa(n int) string {
 
 func newTestServer(t *testing.T, members map[string]bool, clk *fixedClock) (*httptest.Server, ClubStore, RegistrationStore) {
 	t.Helper()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	clubs := NewDalgoClubStore(db)
 	regs := NewDalgoRegistrationStore(db)
 	h := NewHandler(clubs, regs, fakeMembership{members: members}, fakeIdentity{}, clk.now, newSeqIDGen())
@@ -556,7 +556,7 @@ func TestListRegistrations_CrossSpaceClub404(t *testing.T) {
 
 func TestNewHandler_NilNowAndIDGenUseDefaults(t *testing.T) {
 	const host, space = "hostA", "spaceA"
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	clubs := NewDalgoClubStore(db)
 	h := NewHandler(clubs, NewDalgoRegistrationStore(db),
 		fakeMembership{members: map[string]bool{host + "@" + space: true}}, fakeIdentity{}, nil, nil)
