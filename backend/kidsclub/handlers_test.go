@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
 // --- test fakes for the auth/membership ports ---
@@ -117,7 +117,7 @@ func postRaw(t *testing.T, method, url, bearer, raw string) *http.Response {
 
 func decodeJSON(t *testing.T, resp *http.Response) map[string]any {
 	t.Helper()
-	defer resp.Body.Close()
+	defer closeResponseBody(t, resp)
 	var m map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&m); err != nil {
 		t.Fatalf("decode response: %v", err)
@@ -127,12 +127,19 @@ func decodeJSON(t *testing.T, resp *http.Response) map[string]any {
 
 func decodeRawJSON(t *testing.T, resp *http.Response) []byte {
 	t.Helper()
-	defer resp.Body.Close()
+	defer closeResponseBody(t, resp)
 	var buf bytes.Buffer
 	if _, err := buf.ReadFrom(resp.Body); err != nil {
 		t.Fatalf("read response: %v", err)
 	}
 	return buf.Bytes()
+}
+
+func closeResponseBody(t *testing.T, resp *http.Response) {
+	t.Helper()
+	if err := resp.Body.Close(); err != nil {
+		t.Errorf("close response body: %v", err)
+	}
 }
 
 const testClock = "2026-07-02T10:00:00Z"
@@ -208,11 +215,11 @@ func TestCreateClub_AuthGates(t *testing.T) {
 	reqBody := dto4kidsclub.CreateClubRequest{Title: "T", ConsentText: "I agree"}
 
 	if r := doReq(t, http.MethodPost, url, "", reqBody); r.StatusCode != http.StatusUnauthorized {
-		r.Body.Close()
+		closeResponseBody(t, r)
 		t.Fatalf("no bearer: expected 401, got %d", r.StatusCode)
 	}
 	if r := doReq(t, http.MethodPost, url, stranger, reqBody); r.StatusCode != http.StatusForbidden {
-		r.Body.Close()
+		closeResponseBody(t, r)
 		t.Fatalf("non-member: expected 403, got %d", r.StatusCode)
 	}
 }
@@ -234,7 +241,7 @@ func TestCreateClub_RejectsEmptyTitleOrConsentText(t *testing.T) {
 		if resp.StatusCode != http.StatusBadRequest {
 			t.Fatalf("expected 400 for %#v, got %d", body, resp.StatusCode)
 		}
-		resp.Body.Close()
+		closeResponseBody(t, resp)
 	}
 }
 
@@ -252,7 +259,7 @@ func TestCreateClub_RejectsTitleOver200Chars(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("expected 400 for over-long title, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 func TestCreateClub_RejectsInvalidJSON(t *testing.T) {
@@ -265,7 +272,7 @@ func TestCreateClub_RejectsInvalidJSON(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("expected 400 for invalid JSON, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 // --- 4. getClubPublic happy path + projection ---
@@ -319,7 +326,7 @@ func TestGetClubPublic_Unknown404(t *testing.T) {
 	if resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("expected 404, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 // --- 6. createRegistration happy path + roster retrieval ---
@@ -348,7 +355,7 @@ func TestCreateRegistration_ThenRoster(t *testing.T) {
 	if err := json.NewDecoder(roster.Body).Decode(&entries); err != nil {
 		t.Fatalf("decode roster: %v", err)
 	}
-	roster.Body.Close()
+	closeResponseBody(t, roster)
 	if len(entries) != 1 {
 		t.Fatalf("expected 1 roster entry, got %d", len(entries))
 	}
@@ -375,7 +382,7 @@ func TestCreateRegistration_RejectsUnauthenticated(t *testing.T) {
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("expected 401, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 func TestCreateRegistration_UnknownClub404(t *testing.T) {
@@ -387,7 +394,7 @@ func TestCreateRegistration_UnknownClub404(t *testing.T) {
 	if resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("expected 404, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 func TestCreateRegistration_ConsentVersionMismatch409(t *testing.T) {
@@ -402,7 +409,7 @@ func TestCreateRegistration_ConsentVersionMismatch409(t *testing.T) {
 	if resp.StatusCode != http.StatusConflict {
 		t.Fatalf("expected 409, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 func TestCreateRegistration_RejectsInvalidChildren(t *testing.T) {
@@ -451,7 +458,7 @@ func TestCreateRegistration_RejectsInvalidChildren(t *testing.T) {
 			if resp.StatusCode != http.StatusBadRequest {
 				t.Fatalf("%s: expected 400, got %d", name, resp.StatusCode)
 			}
-			resp.Body.Close()
+			closeResponseBody(t, resp)
 		})
 	}
 }
@@ -466,7 +473,7 @@ func TestCreateRegistration_RejectsInvalidJSON(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("expected 400, got %d", resp.StatusCode)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 }
 
 // --- 8. listRegistrations (roster) auth gates + ordering ---
@@ -496,7 +503,7 @@ func TestListRegistrations_MemberSeesNewestFirst(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	resp.Body.Close()
+	closeResponseBody(t, resp)
 	if len(entries) != 2 {
 		t.Fatalf("expected 2 entries, got %d", len(entries))
 	}
@@ -513,11 +520,11 @@ func TestListRegistrations_AuthGates(t *testing.T) {
 	url := srv.URL + "/v0/api4kidsclub/spaces/" + space + "/clubs/" + clubID + "/registrations"
 
 	if r := doReq(t, http.MethodGet, url, "", nil); r.StatusCode != http.StatusUnauthorized {
-		r.Body.Close()
+		closeResponseBody(t, r)
 		t.Fatalf("no bearer: expected 401, got %d", r.StatusCode)
 	}
 	if r := doReq(t, http.MethodGet, url, stranger, nil); r.StatusCode != http.StatusForbidden {
-		r.Body.Close()
+		closeResponseBody(t, r)
 		t.Fatalf("non-member: expected 403, got %d", r.StatusCode)
 	}
 }
@@ -539,7 +546,7 @@ func TestListRegistrations_CrossSpaceClub404(t *testing.T) {
 	if regResp.StatusCode != http.StatusCreated {
 		t.Fatalf("seed registration: expected 201, got %d", regResp.StatusCode)
 	}
-	regResp.Body.Close()
+	closeResponseBody(t, regResp)
 
 	url := srv.URL + "/v0/api4kidsclub/spaces/" + spaceA + "/clubs/" + clubB + "/registrations"
 	resp := doReq(t, http.MethodGet, url, hostA, nil)

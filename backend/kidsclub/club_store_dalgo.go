@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 )
 
 // Sneat space-module key convention (mirrors
@@ -75,16 +76,16 @@ func (d clubDBO) toClub(clubID string) Club {
 
 // clubKey builds the dalgo key for a club at
 // /spaces/{spaceID}/ext/kidsclub/clubs/{clubID}.
-func clubKey(spaceID, clubID string) *dal.Key {
-	spaceKey := dal.NewKeyWithID(spacesCollection, spaceID)
-	moduleKey := dal.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
-	return dal.NewKeyWithParentAndID(moduleKey, clubsCollection, clubID)
+func clubKey(spaceID, clubID string) *record.Key {
+	spaceKey := record.NewKeyWithID(spacesCollection, spaceID)
+	moduleKey := record.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
+	return record.NewKeyWithParentAndID(moduleKey, clubsCollection, clubID)
 }
 
 // publicClubKey builds the dalgo key for the top-level public lookup record
 // at /kidsClubs/{clubID}.
-func publicClubKey(clubID string) *dal.Key {
-	return dal.NewKeyWithID(publicClubsCollection, clubID)
+func publicClubKey(clubID string) *record.Key {
+	return record.NewKeyWithID(publicClubsCollection, clubID)
 }
 
 // dalgoClubStore is a ClubStore backed by a dalgo dal.DB. Tests use dalgo's
@@ -110,11 +111,11 @@ func (s *dalgoClubStore) Create(ctx context.Context, c Club) error {
 		// despite what its doc comment suggests). Only the in-memory adapter
 		// (used by the unit tests) tolerates the raw record, which is why this
 		// only surfaced against the real Firestore adapter (the e2e's job).
-		if err := tx.Set(ctx, dal.NewRecordWithData(clubKey(c.SpaceID, c.ID), &dbo).SetError(nil)); err != nil {
+		if err := tx.Set(ctx, record.NewRecordWithData(clubKey(c.SpaceID, c.ID), &dbo).SetError(nil)); err != nil {
 			return fmt.Errorf("failed to persist club: %w", err)
 		}
 		public := dbo
-		if err := tx.Set(ctx, dal.NewRecordWithData(publicClubKey(c.ID), &public).SetError(nil)); err != nil {
+		if err := tx.Set(ctx, record.NewRecordWithData(publicClubKey(c.ID), &public).SetError(nil)); err != nil {
 			return fmt.Errorf("failed to persist public club lookup: %w", err)
 		}
 		return nil
@@ -124,9 +125,9 @@ func (s *dalgoClubStore) Create(ctx context.Context, c Club) error {
 func (s *dalgoClubStore) Get(ctx context.Context, spaceID, clubID string) (Club, error) {
 	var dbo clubDBO
 	err := s.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
-		rec := dal.NewRecordWithData(clubKey(spaceID, clubID), &dbo)
+		rec := record.NewRecordWithData(clubKey(spaceID, clubID), &dbo)
 		if err := tx.Get(ctx, rec); err != nil {
-			if dal.IsNotFound(err) {
+			if record.IsNotFound(err) {
 				return ErrNotFound
 			}
 			return fmt.Errorf("failed to read club: %w", err)
@@ -145,9 +146,9 @@ func (s *dalgoClubStore) Get(ctx context.Context, spaceID, clubID string) (Club,
 func (s *dalgoClubStore) ResolvePublic(ctx context.Context, clubID string) (Club, error) {
 	var dbo clubDBO
 	err := s.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
-		rec := dal.NewRecordWithData(publicClubKey(clubID), &dbo)
+		rec := record.NewRecordWithData(publicClubKey(clubID), &dbo)
 		if err := tx.Get(ctx, rec); err != nil {
-			if dal.IsNotFound(err) {
+			if record.IsNotFound(err) {
 				return ErrNotFound
 			}
 			return fmt.Errorf("failed to read public club lookup: %w", err)
