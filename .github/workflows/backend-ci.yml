@@ -22,7 +22,9 @@ jobs:
   backend:
     uses: strongo/cicd/.github/workflows/workflow.yml@main
     permissions:
-      contents: read
+      # The shared build-and-test job declares this permission for its cache
+      # and release machinery; release bumping remains disabled below.
+      contents: write
     secrets:
       GH_TOKEN: ${{ secrets.SNEAT_CI_READWRITE_TOKEN }}
     with:
