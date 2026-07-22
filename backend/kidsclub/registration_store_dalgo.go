@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
@@ -78,17 +79,17 @@ func (d registrationDBO) toRegistration(id string) Registration {
 // clubsCollection, not nested under a club. A registration's club is only
 // recorded via the denormalised clubID DBO field, filtered on in ListByClub.
 func registrationsCollectionRef(spaceID string) dal.CollectionRef {
-	spaceKey := dal.NewKeyWithID(spacesCollection, spaceID)
-	moduleKey := dal.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
+	spaceKey := record.NewKeyWithID(spacesCollection, spaceID)
+	moduleKey := record.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
 	return dal.NewCollectionRef(registrationsCollection, "", moduleKey)
 }
 
 // registrationKey builds the dalgo key for one registration at
 // /spaces/{spaceID}/ext/kidsclub/registrations/{registrationID}.
-func registrationKey(spaceID, registrationID string) *dal.Key {
-	spaceKey := dal.NewKeyWithID(spacesCollection, spaceID)
-	moduleKey := dal.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
-	return dal.NewKeyWithParentAndID(moduleKey, registrationsCollection, registrationID)
+func registrationKey(spaceID, registrationID string) *record.Key {
+	spaceKey := record.NewKeyWithID(spacesCollection, spaceID)
+	moduleKey := record.NewKeyWithParentAndID(spaceKey, extCollection, moduleID)
+	return record.NewKeyWithParentAndID(moduleKey, registrationsCollection, registrationID)
 }
 
 // dalgoRegistrationStore is a RegistrationStore backed by a dalgo dal.DB.
@@ -110,7 +111,7 @@ func (s *dalgoRegistrationStore) Create(ctx context.Context, r Registration) err
 		// SetError(nil): see the matching comment in club_store_dalgo.go's
 		// Create() — required for dalgo2firestore's tx.Set(), which panics on a
 		// record that was never Get()-populated or explicitly cleared.
-		rec := dal.NewRecordWithData(registrationKey(r.SpaceID, r.ID), &dbo).SetError(nil)
+		rec := record.NewRecordWithData(registrationKey(r.SpaceID, r.ID), &dbo).SetError(nil)
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to persist registration: %w", err)
 		}
@@ -122,8 +123,8 @@ func (s *dalgoRegistrationStore) ListByClub(ctx context.Context, spaceID, clubID
 	q := dal.From(registrationsCollectionRef(spaceID)).NewQuery().
 		WhereField("spaceID", dal.Equal, spaceID).
 		WhereField("clubID", dal.Equal, clubID).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey(registrationsCollection, reflect.String, new(registrationDBO))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey(registrationsCollection, reflect.String, new(registrationDBO))
 		})
 
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
