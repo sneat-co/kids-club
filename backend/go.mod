@@ -3,14 +3,14 @@ module github.com/sneat-co/kids-club/backend
 go 1.26
 
 require (
-	github.com/dal-go/dalgo v0.63.1
-	github.com/dal-go/record v0.1.0
+	github.com/dal-go/dalgo v0.64.2
+	github.com/dal-go/record v0.1.1
 	github.com/sneat-co/ext-kids-club/backend v0.0.1
 	github.com/sneat-co/sneat-go-core v0.60.4
 )
 
 require (
-	github.com/RoaringBitmap/roaring/v2 v2.21.0 // indirect
+	github.com/RoaringBitmap/roaring/v2 v2.24.0 // indirect
 	github.com/bits-and-blooms/bitset v1.24.4 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/strongo/analytics v0.2.5 // indirect
