@@ -6,7 +6,7 @@ require (
 	github.com/dal-go/dalgo v0.64.4
 	github.com/dal-go/record v0.1.2
 	github.com/sneat-co/ext-kids-club/backend v0.0.1
-	github.com/sneat-co/sneat-go-core v0.60.4
+	github.com/sneat-co/sneat-go-core v0.62.0
 )
 
 require (
