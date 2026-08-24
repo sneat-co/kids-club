@@ -1,7 +1,9 @@
-# sneat-ext-template
+# Kids-Club
 
-Kids Club is the private runtime workspace for the Kids Club Sneat extension.
-Its public DTOs and service tokens are published separately as
+Kids-Club is the private runtime workspace for the Sneat platform extension that
+provides paperless kids-club registration and management for hospitality and
+education settings. It is an active product workspace with its public DTOs and
+service tokens published separately as
 [`@sneat/extension-kidsclub-contract`](https://www.npmjs.com/package/@sneat/extension-kidsclub-contract).
 
 ## Stack
@@ -72,25 +74,9 @@ export const template<Feature>Routes: Route[] = [
 ```
 
 The host mounts `...template<Feature>Routes` under its space shell; the same export
-serves both `kidsclub-app` and the main Sneat app. Rule of thumb: **bind in
+serves both `kidsclub-app` and the main Sneat.app application. Rule of thumb: **bind in
 `provideKidsclub()` by default; move a binding to a route-scoped bundle
 when it is used on one route only *and* pulls in a heavy/cross-extension dep.**
-
-## Create a new extension
-
-Clone this template into your target repo, then run the rename script with your
-extension id (a single lowercase token):
-
-```sh
-./customize.sh gameboard
-pnpm install                       # reconcile the renamed workspace packages
-pnpm exec nx build gameboard-app   # verify
-```
-
-`customize.sh` renames `template → <id>` across the workspace (app, libs,
-package names, symbols, selectors, `appId`/title) **without** corrupting Angular
-keywords like `templateUrl`, inline `template:`, or `<ng-template>`. It removes
-itself when done.
 
 ## Develop
 
@@ -129,8 +115,8 @@ needs. Reference implementations: `surpriseless` and `requoter`.
 
 ## Standards
 
-This is a **Sneat extension** — build it against the shared platform standards:
+This is a **Sneat platform extension** — build it against the shared platform standards:
 
-- **[Sneat extension standards](https://github.com/sneat-co/sneat-libs/blob/main/docs/extension-standards/README.md)** — backend wiring, frontend apps, and UX conventions.
+- **[Sneat platform extension standards](https://github.com/sneat-co/sneat-libs/blob/main/docs/extension-standards/README.md)** — backend wiring, frontend apps, and UX conventions.
 - **[Frontend UX standards](https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/README.md)** — cards, buttons, lists, page layout, forms, modals, and loading/empty/error states.
 - **[Screen flows & the UI component checklist](https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/flows.md)** — read **before** building any form, page, or wizard: it covers how screens connect (entry → action → exit) so they don't end up orphaned.
