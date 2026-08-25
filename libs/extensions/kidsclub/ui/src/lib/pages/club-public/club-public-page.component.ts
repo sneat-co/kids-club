@@ -20,7 +20,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IClubPublic, KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
 
 /** Pulls a human-readable message from an HttpErrorResponse carrying IApiError. */

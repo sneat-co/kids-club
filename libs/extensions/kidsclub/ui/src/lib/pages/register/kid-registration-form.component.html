@@ -71,7 +71,7 @@
               <ion-note slot="start">Gender (optional)</ion-note>
               <ion-segment
                 [value]="child.gender"
-                (ionChange)="updateChild($index, { gender: $event.detail.value })"
+                (ionChange)="updateChildGender($index, $event.detail.value)"
               >
                 <ion-segment-button value="f">Girl</ion-segment-button>
                 <ion-segment-button value="m">Boy</ion-segment-button>

@@ -21,7 +21,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { IRosterEntry, KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
 import { RosterListComponent } from './roster-list.component';

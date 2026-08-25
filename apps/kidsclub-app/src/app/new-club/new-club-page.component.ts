@@ -18,7 +18,7 @@ import {
   IonTextarea,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { SneatUserService } from '@sneat/auth-core';
 import { ICreateClubRequest, KIDSCLUB_SERVICE } from '@sneat/extension-kidsclub-contract';
 import { SpaceService } from '@sneat/space-services';

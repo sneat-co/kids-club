@@ -6,7 +6,7 @@ import {
   IonLabel,
   IonList,
   IonNote,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IRosterEntry } from '@sneat/extension-kidsclub-contract';
 
 // Pure display component: the operator's roster, one row per registration.

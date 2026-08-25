@@ -1,4 +1,5 @@
 // Main entry point for template.app
+import { provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   provideRouter,
@@ -22,6 +23,12 @@ import { registerIonicons } from './register-ionicons';
 
 bootstrapApplication(App, {
   providers: [
+    // Zoneless change detection: no zone.js polyfill is loaded (build target
+    // `polyfills` is explicitly empty — see project.json), so this is the
+    // only thing scheduling change detection. Signals + this provider replace
+    // zone.js patching; TestBed gets the matching provider via the `test`
+    // target's `providersFile` (apps/kidsclub-app/src/test-setup/zoneless-providers.ts).
+    provideZonelessChangeDetection(),
     ...getStandardSneatProviders(kidsclubAppEnvironmentConfig),
     // kidsclub-app is served by `nx serve` on :4200 while the local sneat-go
     // backend (the e2e harness — apps/kidsclub-app-e2e/scripts/local-stack.sh)
