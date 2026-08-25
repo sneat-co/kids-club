@@ -19,6 +19,7 @@
         "browser": "apps/kidsclub-app/src/main.ts",
         "tsConfig": "apps/kidsclub-app/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "polyfills": [],
         "assets": [
           {
             "glob": "**/*",
@@ -73,7 +74,8 @@
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "runnerConfig": "apps/kidsclub-app/vitest.config.ts"
+        "runnerConfig": "apps/kidsclub-app/vitest.config.ts",
+        "providersFile": "apps/kidsclub-app/src/test-setup/zoneless-providers.ts"
       }
     },
     "serve-static": {

@@ -33,7 +33,8 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
+import type { SegmentValue } from '@ionic/core';
 import {
   IClubPublic,
   IRegistrationRequest,
@@ -187,6 +188,15 @@ export class KidRegistrationFormComponent implements OnInit {
         i === index ? { ...child, ...patch } : child,
       ),
     });
+  }
+
+  protected updateChildGender(
+    index: number,
+    value: SegmentValue | undefined,
+  ): void {
+    if (value === 'f' || value === 'm') {
+      this.updateChild(index, { gender: value });
+    }
   }
 
   protected setEmergencyContactName(value: string): void {

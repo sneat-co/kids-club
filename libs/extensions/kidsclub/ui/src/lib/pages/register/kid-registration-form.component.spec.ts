@@ -54,6 +54,16 @@ describe('KidRegistrationFormComponent', () => {
     expect(fixture.componentInstance['form']().children).toHaveLength(1);
   });
 
+  it('accepts only supported gender segment values', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    component['updateChildGender'](0, 'f');
+    expect(component['form']().children[0].gender).toBe('f');
+
+    component['updateChildGender'](0, 'unexpected');
+    expect(component['form']().children[0].gender).toBe('f');
+  });
+
   it('adds child rows up to the 6-child cap and then refuses', () => {
     const { fixture } = setup();
     const component = fixture.componentInstance;

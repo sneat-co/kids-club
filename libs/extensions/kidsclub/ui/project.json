@@ -15,7 +15,9 @@
   },
   "tags": [
     "layer:ui",
-    "domain:kidsclub"
+    "domain:kidsclub",
+    "scope:kidsclub",
+    "type:lib"
   ],
   "targets": {
     "build": {
@@ -44,7 +46,8 @@
       "executor": "@nx/angular:unit-test",
       "options": {
         "watch": false,
-        "runnerConfig": "libs/extensions/kidsclub/ui/vitest.config.ts"
+        "runnerConfig": "libs/extensions/kidsclub/ui/vitest.config.ts",
+        "providersFile": "libs/extensions/kidsclub/ui/src/test-setup/zoneless-providers.ts"
       }
     },
     "lint": {
