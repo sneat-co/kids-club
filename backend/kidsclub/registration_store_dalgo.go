@@ -9,7 +9,7 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/record"
-	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/sneat-ext-contracts/kids-club/dto4kidsclub"
 )
 
 // registrationsCollection is the module-level collection holding all of a

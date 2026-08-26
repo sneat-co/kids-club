@@ -1,6 +1,5 @@
 import { Route } from '@angular/router';
-import { AuthGuard } from '@angular/fire/auth-guard';
-import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { sneatAuthGuard } from '@sneat/auth-core';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, kidsclub-only space shell. It provides SpaceComponentBaseParams (which
@@ -16,7 +15,7 @@ import { SpaceComponentBaseParams } from '@sneat/space-components';
 // ClubDetailsPageComponent's input.required() via withComponentInputBinding().
 // Task 10 adds the parent-facing routes.
 //
-// canActivate: [AuthGuard] (mirrors every other authenticated route in
+// canActivate: [sneatAuthGuard] (mirrors every other authenticated route in
 // app.routes.ts): every space-scoped page here requires a signed-in space
 // member (getRoster() 401s otherwise), but this shell previously had no
 // guard, so a cold load/reload raced Firebase's async session restore
@@ -28,8 +27,7 @@ export const templateSpaceRoutes: Route[] = [
   {
     path: '',
     providers: [SpaceComponentBaseParams],
-    canActivate: [AuthGuard],
-    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
     children: [
       {
         // kidsclub-specific side menu (space selector) instead of the generic

@@ -1,6 +1,5 @@
 import { Route } from '@angular/router';
-import { AuthGuard } from '@angular/fire/auth-guard';
-import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { sneatAuthGuard } from '@sneat/auth-core';
 
 export const appRoutes: Route[] = [
   {
@@ -28,8 +27,7 @@ export const appRoutes: Route[] = [
       import('@sneat/extension-kidsclub-ui').then(
         (m) => m.KidRegistrationFormComponent,
       ),
-    canActivate: [AuthGuard],
-    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
   },
   {
     // Authenticated landing: lists the user's spaces. Unauthenticated visitors
@@ -41,8 +39,7 @@ export const appRoutes: Route[] = [
       import('./home/kidsclub-home-page.component').then(
         (m) => m.KidsclubHomePageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
   },
   {
     // Space-scoped routes host the template pages, mirroring sneat-app's
@@ -60,8 +57,8 @@ export const appRoutes: Route[] = [
       import('./new-club/new-club-page.component').then(
         (m) => m.NewClubPageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: { title: 'Open a club', authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'Open a club' },
   },
   {
     // sneat-auth-menu-item navigates here on sign-out; mirror sneat-app and
@@ -78,7 +75,7 @@ export const appRoutes: Route[] = [
       import('./my/my-profile-page.component').then(
         (m) => m.MyProfilePageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: { title: 'My profile', authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'My profile' },
   },
 ];

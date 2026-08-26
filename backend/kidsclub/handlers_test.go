@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/sneat-ext-contracts/kids-club/dto4kidsclub"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 

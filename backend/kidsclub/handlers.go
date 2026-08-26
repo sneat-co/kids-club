@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
+	dto4kidsclub "github.com/sneat-co/sneat-ext-contracts/kids-club/dto4kidsclub"
 )
 
 // initialConsentVersion is the club consent version stamped at create. This
