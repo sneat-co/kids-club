@@ -7,7 +7,7 @@ toolchain go1.27.0
 require (
 	github.com/dal-go/dalgo v0.64.6
 	github.com/dal-go/record v0.1.2
-	github.com/sneat-co/ext-kids-club/backend v0.0.1
+	github.com/sneat-co/sneat-ext-contracts/kids-club v0.0.4
 	github.com/sneat-co/sneat-go-core v0.63.1
 )
 

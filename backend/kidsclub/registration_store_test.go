@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	dto4kidsclub "github.com/sneat-co/sneat-ext-contracts/kids-club/dto4kidsclub"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
-	dto4kidsclub "github.com/sneat-co/ext-kids-club/backend/dto4kidsclub"
 )
 
 func newTestRegistration(id, clubID string, createdAt time.Time) Registration {
