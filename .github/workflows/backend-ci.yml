@@ -32,3 +32,4 @@ jobs:
       GOPRIVATE: github.com/sneat-co
       goprivate_git_host: github.com/sneat-co
       disable-version-bumping: true
+      min_test_coverage_percent: 100

@@ -2,10 +2,13 @@ package kidsclub
 
 import (
 	"context"
+	"errors"
 	"reflect"
 	"testing"
 	"time"
 
+	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	dto4kidsclub "github.com/sneat-co/sneat-ext-contracts/kids-club/dto4kidsclub"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
@@ -91,5 +94,40 @@ func TestRegistrationStore_ListByClub_FiltersBySpaceToo(t *testing.T) {
 	}
 	if len(got) != 1 || got[0].ID != "r1" {
 		t.Fatalf("expected only s1's registration [r1], got %+v", got)
+	}
+}
+
+func TestRegistrationStore_Errors(t *testing.T) {
+	ctx := context.Background()
+
+	// 1. Create error
+	setErr := errors.New("set failed")
+	cdbSet := customDB{
+		DB: sneatcoretesting.NewMemoryDB(),
+		mockReadwriteTx: func(ctx context.Context, f dal.RWTxWorker, options ...dal.TransactionOption) error {
+			return f(ctx, customReadwriteTransaction{
+				mockSet: func(ctx context.Context, r record.Record) error {
+					return setErr
+				},
+			})
+		},
+	}
+	s := NewDalgoRegistrationStore(cdbSet)
+	r := newTestRegistration("r1", "c1", time.Now())
+	if err := s.Create(ctx, r); !errors.Is(err, setErr) {
+		t.Fatalf("expected setErr on Create, got %v", err)
+	}
+
+	// 2. ListByClub query error
+	queryErr := errors.New("query failed")
+	cdbQuery := customDB{
+		DB: sneatcoretesting.NewMemoryDB(),
+		mockExecuteQueryToRecordsReader: func(ctx context.Context, query dal.Query) (dal.RecordsReader, error) {
+			return nil, queryErr
+		},
+	}
+	sQuery := NewDalgoRegistrationStore(cdbQuery)
+	if _, err := sQuery.ListByClub(ctx, "s1", "c1"); !errors.Is(err, queryErr) {
+		t.Fatalf("expected queryErr on ListByClub, got %v", err)
 	}
 }
