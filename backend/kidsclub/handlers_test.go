@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -22,6 +23,60 @@ type fakeMembership struct {
 
 func (m fakeMembership) IsMember(_ context.Context, userID, spaceID string) (bool, error) {
 	return m.members[userID+"@"+spaceID], nil
+}
+
+type fakeMembershipWithError struct {
+	err error
+}
+
+func (f fakeMembershipWithError) IsMember(_ context.Context, _, _ string) (bool, error) {
+	return false, f.err
+}
+
+type mockClubStore struct {
+	create        func(ctx context.Context, c Club) error
+	get           func(ctx context.Context, spaceID, clubID string) (Club, error)
+	resolvePublic func(ctx context.Context, clubID string) (Club, error)
+}
+
+func (m mockClubStore) Create(ctx context.Context, c Club) error {
+	if m.create != nil {
+		return m.create(ctx, c)
+	}
+	return nil
+}
+
+func (m mockClubStore) Get(ctx context.Context, spaceID, clubID string) (Club, error) {
+	if m.get != nil {
+		return m.get(ctx, spaceID, clubID)
+	}
+	return Club{}, nil
+}
+
+func (m mockClubStore) ResolvePublic(ctx context.Context, clubID string) (Club, error) {
+	if m.resolvePublic != nil {
+		return m.resolvePublic(ctx, clubID)
+	}
+	return Club{}, nil
+}
+
+type mockRegistrationStore struct {
+	create     func(ctx context.Context, r Registration) error
+	listByClub func(ctx context.Context, spaceID, clubID string) ([]Registration, error)
+}
+
+func (m mockRegistrationStore) Create(ctx context.Context, r Registration) error {
+	if m.create != nil {
+		return m.create(ctx, r)
+	}
+	return nil
+}
+
+func (m mockRegistrationStore) ListByClub(ctx context.Context, spaceID, clubID string) ([]Registration, error) {
+	if m.listByClub != nil {
+		return m.listByClub(ctx, spaceID, clubID)
+	}
+	return nil, nil
 }
 
 // fakeIdentity maps a bearer token directly to a userID; empty token => no user.
@@ -602,5 +657,162 @@ func TestListRegistrations_EmptyRosterIsEmptyArray(t *testing.T) {
 	raw := decodeRawJSON(t, resp)
 	if string(raw) != "[]\n" && string(raw) != "[]" {
 		t.Fatalf("expected empty JSON array, got %q", raw)
+	}
+}
+
+func TestCreateClub_StoreError(t *testing.T) {
+	const host, space = "hostA", "spaceA"
+	clk := &fixedClock{t: testTime(t)}
+	clubs := mockClubStore{
+		create: func(ctx context.Context, c Club) error {
+			return errors.New("db error")
+		},
+	}
+	h := NewHandler(clubs, mockRegistrationStore{}, fakeMembership{members: map[string]bool{host + "@" + space: true}}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux := http.NewServeMux()
+	h.Register(mux)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	resp := doReq(t, http.MethodPost, srv.URL+"/v0/api4kidsclub/spaces/"+space+"/clubs", host, dto4kidsclub.CreateClubRequest{
+		Title: "T", Venue: "hotel", ConsentText: "I agree",
+	})
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", resp.StatusCode)
+	}
+}
+
+func TestGetClubPublic_StoreError(t *testing.T) {
+	clk := &fixedClock{t: testTime(t)}
+	clubs := mockClubStore{
+		resolvePublic: func(ctx context.Context, clubID string) (Club, error) {
+			return Club{}, errors.New("db error")
+		},
+	}
+	h := NewHandler(clubs, mockRegistrationStore{}, fakeMembership{}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux := http.NewServeMux()
+	h.Register(mux)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	resp := doReq(t, http.MethodGet, srv.URL+"/v0/api4kidsclub/clubs/c1", "", nil)
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", resp.StatusCode)
+	}
+}
+
+func TestCreateRegistration_ClubStoreError(t *testing.T) {
+	clk := &fixedClock{t: testTime(t)}
+	clubs := mockClubStore{
+		resolvePublic: func(ctx context.Context, clubID string) (Club, error) {
+			return Club{}, errors.New("db error")
+		},
+	}
+	h := NewHandler(clubs, mockRegistrationStore{}, fakeMembership{}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux := http.NewServeMux()
+	h.Register(mux)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	resp := doReq(t, http.MethodPost, srv.URL+"/v0/api4kidsclub/clubs/c1/registrations", "user1", validRegistrationBody())
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", resp.StatusCode)
+	}
+}
+
+func TestCreateRegistration_RegStoreError(t *testing.T) {
+	clk := &fixedClock{t: testTime(t)}
+	clubs := mockClubStore{
+		resolvePublic: func(ctx context.Context, clubID string) (Club, error) {
+			return Club{ID: "c1", SpaceID: "s1", ConsentVersion: "v1"}, nil
+		},
+	}
+	regs := mockRegistrationStore{
+		create: func(ctx context.Context, r Registration) error {
+			return errors.New("db error")
+		},
+	}
+	h := NewHandler(clubs, regs, fakeMembership{}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux := http.NewServeMux()
+	h.Register(mux)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	resp := doReq(t, http.MethodPost, srv.URL+"/v0/api4kidsclub/clubs/c1/registrations", "user1", validRegistrationBody())
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", resp.StatusCode)
+	}
+}
+
+func TestListRegistrations_Errors(t *testing.T) {
+	const host, space = "hostA", "spaceA"
+	clk := &fixedClock{t: testTime(t)}
+
+	// 1. ClubStore.Get error (non-not-found)
+	clubsErr := mockClubStore{
+		get: func(ctx context.Context, spaceID, clubID string) (Club, error) {
+			return Club{}, errors.New("db error")
+		},
+	}
+	h1 := NewHandler(clubsErr, mockRegistrationStore{}, fakeMembership{members: map[string]bool{host + "@" + space: true}}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux1 := http.NewServeMux()
+	h1.Register(mux1)
+	srv1 := httptest.NewServer(mux1)
+	t.Cleanup(srv1.Close)
+
+	resp1 := doReq(t, http.MethodGet, srv1.URL+"/v0/api4kidsclub/spaces/"+space+"/clubs/c1/registrations", host, nil)
+	if resp1.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500 on club get error, got %d", resp1.StatusCode)
+	}
+
+	// 2. Club.SpaceID mismatch
+	clubsMismatch := mockClubStore{
+		get: func(ctx context.Context, spaceID, clubID string) (Club, error) {
+			return Club{ID: "c1", SpaceID: "otherSpace"}, nil
+		},
+	}
+	h2 := NewHandler(clubsMismatch, mockRegistrationStore{}, fakeMembership{members: map[string]bool{host + "@" + space: true}}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux2 := http.NewServeMux()
+	h2.Register(mux2)
+	srv2 := httptest.NewServer(mux2)
+	t.Cleanup(srv2.Close)
+
+	resp2 := doReq(t, http.MethodGet, srv2.URL+"/v0/api4kidsclub/spaces/"+space+"/clubs/c1/registrations", host, nil)
+	if resp2.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 on space mismatch, got %d", resp2.StatusCode)
+	}
+
+	// 3. RegStore.ListByClub error
+	clubsOK := mockClubStore{
+		get: func(ctx context.Context, spaceID, clubID string) (Club, error) {
+			return Club{ID: "c1", SpaceID: space}, nil
+		},
+	}
+	regsErr := mockRegistrationStore{
+		listByClub: func(ctx context.Context, spaceID, clubID string) ([]Registration, error) {
+			return nil, errors.New("list failed")
+		},
+	}
+	h3 := NewHandler(clubsOK, regsErr, fakeMembership{members: map[string]bool{host + "@" + space: true}}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux3 := http.NewServeMux()
+	h3.Register(mux3)
+	srv3 := httptest.NewServer(mux3)
+	t.Cleanup(srv3.Close)
+
+	resp3 := doReq(t, http.MethodGet, srv3.URL+"/v0/api4kidsclub/spaces/"+space+"/clubs/c1/registrations", host, nil)
+	if resp3.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500 on list error, got %d", resp3.StatusCode)
+	}
+
+	// 4. Membership.IsMember error in requireMember
+	h4 := NewHandler(clubsOK, mockRegistrationStore{}, fakeMembershipWithError{err: errors.New("member check failed")}, fakeIdentity{}, clk.now, newSeqIDGen())
+	mux4 := http.NewServeMux()
+	h4.Register(mux4)
+	srv4 := httptest.NewServer(mux4)
+	t.Cleanup(srv4.Close)
+
+	resp4 := doReq(t, http.MethodGet, srv4.URL+"/v0/api4kidsclub/spaces/"+space+"/clubs/c1/registrations", host, nil)
+	if resp4.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("expected 500 on membership error, got %d", resp4.StatusCode)
 	}
 }
