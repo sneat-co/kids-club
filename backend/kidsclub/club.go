@@ -30,7 +30,7 @@ type Club struct {
 }
 
 // ClubStore persists clubs. ResolvePublic finds a club by id alone (the
-// public club page has no space context) via a top-level lookup record
+// public club page has no space context) via an ext/kidsclub/publicClubs lookup record
 // written in the same transaction as Create.
 type ClubStore interface {
 	Create(ctx context.Context, c Club) error

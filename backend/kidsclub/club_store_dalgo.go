@@ -16,23 +16,21 @@ import (
 //
 // For kidsclub that is spaces/{spaceID}/ext/kidsclub/clubs/{clubID}.
 //
-// A club is also mirrored into a top-level publicClubsCollection record keyed
-// by clubID alone, so the public club page (no space context) can resolve it
+// A club also has a global extension public lookup keyed by clubID, so the
+// public club page (no space context) can resolve it
 // without knowing which space owns the club.
 const (
 	spacesCollection      = "spaces"
 	extCollection         = "ext"
 	moduleID              = "kidsclub"
 	clubsCollection       = "clubs"
-	publicClubsCollection = "kidsClubs" // top-level clubID → club lookup
+	publicClubsCollection = "publicClubs" // ext/kidsclub public clubID lookup
 )
 
 // clubDBO is the persisted representation of a Club. SpaceID is denormalised
 // onto the record (even though it's part of the space-scoped key's path) so
-// the top-level public lookup record — which has no space-scoped key — still
-// carries it, and so the in-memory adapter (which keys collections by name
-// only) stays consistent with the space-scoped record — same rationale as
-// eventius's eventDBO.
+// the global extension public lookup record, which has no space-scoped key,
+// still carries its canonical space identity.
 // firestore tags (NOT json): see the matching comment on registrationDBO in
 // registration_store_dalgo.go — the Firestore client only honours
 // "firestore:" struct tags, not "json:". Club reads are all direct key
@@ -82,10 +80,10 @@ func clubKey(spaceID, clubID string) *record.Key {
 	return record.NewKeyWithParentAndID(moduleKey, clubsCollection, clubID)
 }
 
-// publicClubKey builds the dalgo key for the top-level public lookup record
-// at /kidsClubs/{clubID}.
+// publicClubKey builds the dalgo key for the global extension public lookup record
+// at /ext/kidsclub/publicClubs/{clubID}.
 func publicClubKey(clubID string) *record.Key {
-	return record.NewKeyWithID(publicClubsCollection, clubID)
+	return record.NewKeyWithParentAndID(record.NewKeyWithID(extCollection, moduleID), publicClubsCollection, clubID)
 }
 
 // dalgoClubStore is a ClubStore backed by a dalgo dal.DB. Tests use dalgo's
@@ -99,7 +97,7 @@ func NewDalgoClubStore(db dal.DB) ClubStore {
 	return &dalgoClubStore{db: db}
 }
 
-// Create writes the space-scoped club record and the top-level public lookup
+// Create writes the space-scoped club record and the global extension public lookup
 // record in one transaction, so the two can never observably diverge.
 func (s *dalgoClubStore) Create(ctx context.Context, c Club) error {
 	dbo := toDBO(c)
