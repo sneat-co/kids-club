@@ -244,10 +244,8 @@ func (h *Handler) listRegistrations(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if club.SpaceID != spaceID {
-		// dalgo2memory keys collections by name and ignores the parent path, so
-		// Get can resolve a clubID that actually belongs to another space; the
-		// denormalised SpaceID field is the real ownership check (mirrors
-		// eventius's ListByEvent double WHERE).
+		// Retain the explicit ownership check before rendering member data,
+		// including when a stored record has inconsistent space metadata.
 		writeError(w, http.StatusNotFound, "not_found", "club not found")
 		return
 	}
