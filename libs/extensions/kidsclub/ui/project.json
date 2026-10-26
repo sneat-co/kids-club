@@ -51,7 +51,12 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "options": {
+        "lintFilePatterns": [
+          "libs/extensions/kidsclub/ui/**/*.ts",
+          "libs/extensions/kidsclub/ui/**/*.js"
+        ]
+      }
     }
   }
 }
