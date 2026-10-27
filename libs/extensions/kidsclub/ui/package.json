@@ -17,7 +17,7 @@
     "@sneat/auth-models": "^0.27.0",
     "@sneat/auth-ui": "^0.27.0",
     "@sneat/core": "^0.27.0",
-    "@sneat/extension-contactus": "0.14.2",
+    "@sneat/extension-contactus": "^0.14.20",
     "@sneat/extension-kidsclub-contract": "^0.0.4",
     "@sneat/space-components": "^0.27.0",
     "@sneat/space-models": "^0.27.0",
