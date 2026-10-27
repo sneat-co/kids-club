@@ -23,7 +23,7 @@
     "@sneat/space-models": "^0.27.0",
     "@sneat/space-services": "^0.27.0",
     "@sneat/ui": "^0.27.0",
-    "vitest": "^4.0.9"
+    "vitest": "^4.0.9 || ^5.0.0"
   },
   "sideEffects": false
 }

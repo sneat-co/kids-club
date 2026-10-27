@@ -68,7 +68,12 @@
       "defaultConfiguration": "development"
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "options": {
+        "lintFilePatterns": [
+          "apps/kidsclub-app/**/*.ts",
+          "apps/kidsclub-app/**/*.js"
+        ]
+      }
     },
     "test": {
       "executor": "@angular/build:unit-test",
