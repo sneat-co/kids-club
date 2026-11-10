@@ -1,0 +1,6 @@
+# Kids Club
+
+Kids Club helps parents register children from a QR code and lets operators manage club rosters.
+
+- Home: https://kids-club.app/
+- Tech stack: https://kids-club.app/about/tech-stack/

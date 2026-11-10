@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "How Kids Club is built — tech stack";
+const description = "The technology behind Kids Club's QR registration, parent form, and operator roster.";
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: title,
+  description,
+  url: pageUrl,
+  breadcrumb: {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", Astro.site).toString() },
+      { "@type": "ListItem", position: 2, name: "Tech stack", item: pageUrl },
+    ],
+  },
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="container page">
+    <nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Tech stack</span></nav>
+    <header class="intro">
+      <p class="eyebrow">Behind Kids Club</p>
+      <h1>From a door sign to a ready roster</h1>
+      <p>A tech stack is the set of tools used to build and run a product. Kids Club lets parents follow a QR code to register a child before arrival, while operators manage the club and its roster.</p>
+    </header>
+
+    <section aria-labelledby="website">
+      <div class="section-number" aria-hidden="true">01</div>
+      <div><h2 id="website">This website</h2>
+        <p>The public pages are built with Astro and served as static files on Cloudflare. The Angular app is assembled into the same deployment, so a parent can move from the site into the registration flow on the same domain.</p></div>
+    </section>
+    <section aria-labelledby="product">
+      <div class="section-number" aria-hidden="true">02</div>
+      <div><h2 id="product">The product</h2>
+        <p>Angular and Ionic power the operator and parent screens. A club's details page generates the public registration link and QR code; the linked form collects the details needed for the roster. Firebase Authentication supplies sign-in, and the app calls Sneat platform API endpoints for club data. The workspace uses Nx, with Vitest and Playwright covering the UI and registration journey.</p></div>
+    </section>
+    <section aria-labelledby="tools">
+      <div class="section-number" aria-hidden="true">03</div>
+      <div><h2 id="tools">Our tools used here</h2>
+        <p>Kids Club uses the <a href="https://sneat.co/about/tech-stack/">Sneat platform</a> for its account, Space, and API foundations. Its published extension contract keeps the parent and operator interfaces aligned with the service, while the app binds the implementation at startup.</p></div>
+    </section>
+    <section aria-labelledby="related">
+      <div class="section-number" aria-hidden="true">04</div>
+      <div><h2 id="related">Related projects</h2>
+        <p>See <a href="https://sneat.app/">Sneat.app</a> for the wider collection of tools built around shared Spaces.</p></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page { max-width: 900px; padding-block: var(--space-4) var(--space-5); }
+  .breadcrumb { display: flex; gap: .6rem; align-items: center; margin-bottom: var(--space-4); color: var(--color-text-muted); font-size: .9rem; }
+  .intro { padding: var(--space-4); background: var(--brand-hero-1); border-radius: var(--brand-radius); margin-bottom: var(--space-4); }
+  .intro p:last-child { font-size: 1.15rem; color: var(--color-text); margin: 0; }
+  section { display: grid; grid-template-columns: 3rem 1fr; gap: var(--space-2); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+  section p { margin-bottom: 0; }
+  .section-number { color: var(--color-accent-strong); font-weight: 800; }
+  @media (max-width: 600px) { .intro { padding: var(--space-3); } }
+</style>
