@@ -2,10 +2,10 @@ module github.com/sneat-co/kids-club/backend
 
 go 1.26.0
 
-toolchain go1.27.3
+toolchain go1.27.4
 
 require (
-	github.com/dal-go/dalgo v0.102.2
+	github.com/dal-go/dalgo v0.102.4
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/sneat-ext-contracts/kids-club v0.0.4
 	github.com/sneat-co/sneat-go-core v0.78.1
