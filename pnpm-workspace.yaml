@@ -1,25 +1,25 @@
 overrides:
   '@jridgewell/sourcemap-codec': 1.6.0
-  '@ionic/core': 9.0.10
-  '@ionic/angular': 9.0.10
+  '@ionic/core': 9.0.11
+  '@ionic/angular': 9.0.11
   'undici@7': ^8.0.0
   'undici@8': ^8.11.2
-  '@angular/router': 22.2.5
-  '@angular/platform-server': 22.2.5
-  '@angular/platform-browser-dynamic': 22.2.5
-  '@angular/platform-browser': 22.2.5
-  '@angular/forms': 22.2.5
-  '@angular/core': 22.2.5
-  '@angular/compiler': 22.2.5
-  '@angular/common': 22.2.5
-  '@angular/animations': 22.2.5
+  '@angular/router': 22.2.6
+  '@angular/platform-server': 22.2.6
+  '@angular/platform-browser-dynamic': 22.2.6
+  '@angular/platform-browser': 22.2.6
+  '@angular/forms': 22.2.6
+  '@angular/core': 22.2.6
+  '@angular/compiler': 22.2.6
+  '@angular/common': 22.2.6
+  '@angular/animations': 22.2.6
   # Historically pinned to dedupe a fork that @angular/fire's ng-add
   # schematic introduced against our own @angular-devkit/* devDependencies
   # (known sibling pattern: sneat-club). @angular/fire is gone from this repo
   # now, but the pin is kept — harmless (matches our own devDependency
   # version) and cheap insurance if any transitive dep reintroduces the fork.
-  '@angular-devkit/core': 22.2.6
-  '@angular-devkit/schematics': 22.2.6
+  '@angular-devkit/core': 22.2.7
+  '@angular-devkit/schematics': 22.2.7
   '@sneat/api-firebase-auth': 0.27.51
   '@sneat/api-public': 0.27.51
   '@sneat/api': 0.27.51
