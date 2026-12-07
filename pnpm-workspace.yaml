@@ -1,18 +1,18 @@
 overrides:
   '@jridgewell/sourcemap-codec': 1.6.0
-  '@ionic/core': 9.0.14
-  '@ionic/angular': 9.0.14
+  '@ionic/core': 9.0.15
+  '@ionic/angular': 9.0.15
   'undici@7': ^8.0.0
   'undici@8': ^8.11.2
-  '@angular/router': 22.3.0
-  '@angular/platform-server': 22.3.0
-  '@angular/platform-browser-dynamic': 22.3.0
-  '@angular/platform-browser': 22.3.0
-  '@angular/forms': 22.3.0
-  '@angular/core': 22.3.0
-  '@angular/compiler': 22.3.0
-  '@angular/common': 22.3.0
-  '@angular/animations': 22.3.0
+  '@angular/router': 22.3.2
+  '@angular/platform-server': 22.3.2
+  '@angular/platform-browser-dynamic': 22.3.2
+  '@angular/platform-browser': 22.3.2
+  '@angular/forms': 22.3.2
+  '@angular/core': 22.3.2
+  '@angular/compiler': 22.3.2
+  '@angular/common': 22.3.2
+  '@angular/animations': 22.3.2
   # Historically pinned to dedupe a fork that @angular/fire's ng-add
   # schematic introduced against our own @angular-devkit/* devDependencies
   # (known sibling pattern: sneat-club). @angular/fire is gone from this repo
