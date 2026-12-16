@@ -17,6 +17,36 @@ const why = [
 ---
 
 <BaseLayout>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Kids Club",
+        "url": "https://kids-club.app/",
+        "publisher": {
+          "@id": "https://sneat.co/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "name": "Sneat Co.",
+        "url": "https://sneat.co",
+        "@id": "https://sneat.co/#organization"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Kids Club",
+        "url": "https://kids-club.app/",
+        "publisher": {
+          "@id": "https://sneat.co/#organization"
+        },
+        "description": "Paperless kids-club registration — parents pre-register from a QR code before they arrive.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web"
+      }
+    ]
+  })} />
   <!-- Hero -->
   <section class="hero">
     <div class="container">
